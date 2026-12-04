@@ -3,11 +3,13 @@ import Header from "../components/Header";
 import TaskCard from "../components/TaskCard";
 import { useBadge } from "../context/BadgeContext";
 import { useNotification } from "../context/NotificationContext";
+import { localizeBilingualText, useLanguage } from "../context/LanguageContext";
 import type { Task } from "../data/types";
 
 function Dashboard() {
   const { checkAndAwardBadges } = useBadge();
   const { addNotification } = useNotification();
+  const { language, t } = useLanguage();
 
   const [tasks, setTasks] = useState<Task[]>(() => {
     const savedTasks = localStorage.getItem("tasks");
@@ -17,17 +19,17 @@ function Dashboard() {
       : [
           {
             id: 1,
-            title: "UI Design System",
-            description: "Create reusable UI components",
+            title: t("UI Tasarım Sistemi", "UI Design System"),
+            description: t("Yeniden kullanılabilir arayüz bileşenleri oluştur", "Create reusable UI components"),
             status: "In Progress",
-            deadline: "2 days left"
+            deadline: t("2 gün kaldı", "2 days left")
           },
           {
             id: 2,
-            title: "Authentication Page",
-            description: "Build login and register screens",
+            title: t("Kimlik Doğrulama Sayfası", "Authentication Page"),
+            description: t("Giriş ve kayıt ekranlarını oluştur", "Build login and register screens"),
             status: "Completed",
-            deadline: "Done"
+            deadline: t("Tamamlandı", "Done")
           }
         ];
   });
@@ -49,10 +51,14 @@ function Dashboard() {
 
     if (newBadges.length > 0) {
       newBadges.forEach((badge) => {
-        addNotification(`🎉 Yeni rozet: ${badge.name}!`, "success", 4000);
+        addNotification(
+          t("🎉 Yeni rozet: " + localizeBilingualText(badge.name, language) + "!", "🎉 New badge: " + localizeBilingualText(badge.name, language) + "!"),
+          "success",
+          4000
+        );
       });
     }
-  }, [tasks, checkAndAwardBadges, addNotification]);
+  }, [tasks, checkAndAwardBadges, addNotification, language, t]);
 
   const filteredTasks = tasks.filter((task) => {
     if (filter === "all") return true;
@@ -69,7 +75,7 @@ function Dashboard() {
       title: newTitle,
       description: newDesc,
       status: "In Progress" as const,
-      deadline: "New"
+      deadline: t("Yeni", "New")
     };
 
     setTasks((prev) => [...prev, newTask]);
@@ -129,12 +135,12 @@ function Dashboard() {
 
 
         <div className="mb-8 glass-card p-5 sm:p-6 rounded-3xl border border-white/10">
-          <h3 className="text-xl font-semibold mb-4">Add New Task</h3>
+          <h3 className="text-xl font-semibold mb-4">{t("Yeni görev ekle", "Add New Task")}</h3>
 
           <div className="flex flex-col sm:flex-row gap-4">
             <input
               type="text"
-              placeholder="Task Title"
+              placeholder={t("Görev başlığı", "Task Title")}
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white"
@@ -142,7 +148,7 @@ function Dashboard() {
 
             <input
               type="text"
-              placeholder="Task Description"
+              placeholder={t("Görev açıklaması", "Task Description")}
               value={newDesc}
               onChange={(e) => setNewDesc(e.target.value)}
               className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white"
@@ -152,25 +158,25 @@ function Dashboard() {
               onClick={handleAddTask}
               className="min-h-10 w-full rounded-lg bg-blue-500 px-6 py-2 sm:w-auto"
             >
-              Add Task
+              {t("Görev ekle", "Add Task")}
             </button>
           </div>
         </div>
 
         <div className="mb-8 glass-card p-5 sm:p-6 rounded-3xl border border-white/10">
-          <h3 className="text-xl font-semibold mb-4">Filter Tasks</h3>
+          <h3 className="text-xl font-semibold mb-4">{t("Görevleri filtrele", "Filter Tasks")}</h3>
           <div className="flex flex-wrap gap-3">
             <button
               onClick={() => setFilter("all")}
               className={`px-4 py-2 rounded-lg ${filter === "all" ? "bg-blue-500" : "bg-zinc-700"}`}
             >
-              All
+              {t("Tümü", "All")}
             </button>
             <button
               onClick={() => setFilter("completed")}
               className={`px-4 py-2 rounded-lg ${filter === "completed" ? "bg-blue-500" : "bg-zinc-700"}`}
             >
-              Completed
+              {t("Tamamlandı", "Completed")}
             </button>
             <button
               onClick={() => setFilter("in progress")}
@@ -178,7 +184,7 @@ function Dashboard() {
                 filter === "in progress" ? "bg-blue-500" : "bg-zinc-700"
               }`}
             >
-              In Progress
+              {t("Devam ediyor", "In Progress")}
             </button>
           </div>
         </div>
@@ -201,7 +207,7 @@ function Dashboard() {
         {isEditing && (
           <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 px-4 py-6">
             <div className="w-full max-w-md rounded-lg border border-white/10 bg-zinc-900 p-5 sm:p-6">
-              <h2 className="text-xl mb-4">Edit Task</h2>
+              <h2 className="text-xl mb-4">{t("Görevi düzenle", "Edit Task")}</h2>
 
               <input
                 className="mb-3 w-full rounded-lg border border-zinc-700 bg-zinc-800 p-3"
@@ -217,7 +223,7 @@ function Dashboard() {
 
               <div className="flex flex-col gap-2 sm:flex-row">
                 <button onClick={updateTask} className="w-full rounded bg-green-500 px-4 py-2 sm:w-auto">
-                  Save
+                  {t("Kaydet", "Save")}
                 </button>
 
                 <button
@@ -227,7 +233,7 @@ function Dashboard() {
                   }}
                   className="w-full rounded bg-red-500 px-4 py-2 sm:w-auto"
                 >
-                  Cancel
+                  {t("İptal", "Cancel")}
                 </button>
               </div>
             </div>

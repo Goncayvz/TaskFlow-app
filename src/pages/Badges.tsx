@@ -2,11 +2,13 @@
 import { useEffect } from "react"
 import { useBadge } from "../context/BadgeContext"
 import { useNotification } from "../context/NotificationContext"
+import { localizeBilingualText, useLanguage } from "../context/LanguageContext"
 
 function Badges() {
   const { getEarnedBadgesList, BADGES } = useBadge()
   const earnedBadges = getEarnedBadgesList()
   const { clearNotifications } = useNotification()
+  const { language, t } = useLanguage()
 
   useEffect(() => {
     // sayfa açılınca bildirimleri sil
@@ -15,51 +17,51 @@ function Badges() {
 
   const categories = {
     completions: {
-      name: "🎯 Tamamlama Seviyeleri (Completion Levels)",
+      name: `🎯 ${t("Tamamlama seviyeleri", "Completion Levels")}`,
       color: "from-blue-900 to-blue-800"
     },
     speed: {
-      name: "⚡ Hız ve Verimlilik (Speed and Efficiency)",
+      name: `⚡ ${t("Hız ve verimlilik", "Speed and Efficiency")}`,
       color: "from-yellow-900 to-yellow-800"
     },
     daily: {
-      name: "☀️ Günlük Zorluklar (Daily Challenges)",
+      name: `☀️ ${t("Günlük zorluklar", "Daily Challenges")}`,
       color: "from-orange-900 to-orange-800"
     },
     created: {
-      name: "📋 Yaratıcılık (Creativity)",
+      name: `📋 ${t("Yaratıcılık", "Creativity")}`,
       color: "from-purple-900 to-purple-800"
     },
     streak: {
-      name: "🔥 Tutarlılık (Consistency)",
+      name: `🔥 ${t("Tutarlılık", "Consistency")}`,
       color: "from-red-900 to-red-800"
     },
     cleanup: {
-      name: "✨ Temizlik (Cleanup)",
+      name: `✨ ${t("Temizlik", "Cleanup")}`,
       color: "from-green-900 to-green-800"
     },
     specific: {
-      name: "🎨 Özel Görevler (Special Tasks)",
+      name: `🎨 ${t("Özel görevler", "Special Tasks")}`,
       color: "from-pink-900 to-pink-800"
     },
     perfect: {
-      name: "💯 Mükemmellik (Perfection)",
+      name: `💯 ${t("Mükemmellik", "Perfection")}`,
       color: "from-indigo-900 to-indigo-800"
     },
     ontime: {
-      name: "⏰ Zaman Yönetimi (Time Management)",
+      name: `⏰ ${t("Zaman yönetimi", "Time Management")}`,
       color: "from-cyan-900 to-cyan-800"
     },
     detail: {
-      name: "🔍 Dikkat (Attention)",
+      name: `🔍 ${t("Dikkat", "Attention")}`,
       color: "from-slate-900 to-slate-800"
     },
     social: {
-      name: "🦋 Sosyal (Social)",
+      name: `🦋 ${t("Sosyal", "Social")}`,
       color: "from-fuchsia-900 to-fuchsia-800"
     },
     setup: {
-      name: "🚀 Başlangıç (Start)",
+      name: `🚀 ${t("Başlangıç", "Getting Started")}`,
       color: "from-lime-900 to-lime-800"
     }
   }
@@ -76,10 +78,10 @@ function Badges() {
     <div className="px-4 py-6 sm:p-8">
       <div className="mb-8" onClick={clearNotifications}>
         <h1 className="mb-2 text-3xl font-bold sm:text-4xl">
-          🏆 Rozetler (Badges)
+          🏆 {t("Rozetler", "Badges")}
         </h1>
         <p className="text-zinc-400">
-          Kazanılan (Earned):{" "}
+          {t("Kazanılan", "Earned")}:{" "}
           <span className="text-yellow-400 font-bold">
             {earnedBadges.length}
           </span>{" "}
@@ -94,7 +96,7 @@ function Badges() {
           onClick={clearNotifications}
         >
           <h2 className="text-xl font-bold text-yellow-400 mb-4">
-            ⭐ Kazanılan Rozetler (Earned Badges)
+            ⭐ {t("Kazanılan rozetler", "Earned Badges")}
           </h2>
           <div className="flex flex-wrap gap-3">
             {earnedBadges.map((badge) => (
@@ -105,10 +107,10 @@ function Badges() {
                 <span className="text-2xl">{badge.icon}</span>
                 <div>
                   <p className="break-words font-semibold text-yellow-300">
-                    {badge.name}
+                    {localizeBilingualText(badge.name, language)}
                   </p>
                   <p className="break-words text-xs text-yellow-200">
-                    {badge.description}
+                    {localizeBilingualText(badge.description, language)}
                   </p>
                 </div>
               </div>
@@ -167,10 +169,10 @@ function Badges() {
                         )}
                       </div>
                       <h4 className="break-words font-bold text-white">
-                        {badge.name}
+                        {localizeBilingualText(badge.name, language)}
                       </h4>
                       <p className="break-words text-sm text-zinc-400">
-                        {badge.description}
+                        {localizeBilingualText(badge.description, language)}
                       </p>
                     </div>
                   ))}
@@ -185,7 +187,7 @@ function Badges() {
       <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="bg-zinc-900 p-6 rounded-lg border border-zinc-800">
           <h3 className="text-zinc-400 mb-2">
-            Toplam Rozetler (Total Badges)
+            {t("Toplam rozet", "Total Badges")}
           </h3>
           <p className="text-4xl font-bold text-yellow-400">
             {BADGES.length}
@@ -193,7 +195,7 @@ function Badges() {
         </div>
         <div className="bg-zinc-900 p-6 rounded-lg border border-zinc-800">
           <h3 className="text-zinc-400 mb-2">
-            Kalan Rozetler (Remaining Badges)
+            {t("Kalan rozet", "Remaining Badges")}
           </h3>
           <p className="text-4xl font-bold text-blue-400">
             {BADGES.length - earnedBadges.length}

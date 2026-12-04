@@ -1,5 +1,6 @@
 ﻿import { useCallback, useEffect, useMemo, useState, useRef } from "react"
 import { useNotification } from "../context/NotificationContext"
+import { localizeBilingualText, useLanguage } from "../context/LanguageContext"
 import { formatTime, getDirectAudioUrl, getYoutubeEmbedUrl } from "../utils/focusHelpers"
 import "../styles/focus-mode.css"
 
@@ -28,32 +29,8 @@ type FocusSettings = {
   youtubeUrl: string
 }
 
-interface YouTubePlayer {
-  setVolume(volume: number): void
-  unMute(): void
-  playVideo(): void
-  pauseVideo(): void
-  destroy(): void
-}
-
-interface YouTubePlayerEvent {
-  target: YouTubePlayer
-  data?: number
-}
-
 declare global {
   interface Window {
-      Player: new (
-        element: HTMLElement,
-        options: {
-          events: {
-            onReady: (event: YouTubePlayerEvent) => void
-            onError?: (event: YouTubePlayerEvent) => void
-          }
-        }
-      ) => YouTubePlayer
-    
-    onYouTubeIframeAPIReady?: () => void
     webkitAudioContext?: typeof AudioContext
   }
 }
@@ -90,9 +67,9 @@ const SOUND_TYPES = {
   none: { label: "Sessiz (Silent)", key: "none" }
 }as const
 
-const formatCompletedTime = (dateString: string) => {
+const formatCompletedTime = (dateString: string, language: "tr" | "en") => {
   try {
-    return new Intl.DateTimeFormat("tr-TR", {
+    return new Intl.DateTimeFormat(language === "tr" ? "tr-TR" : "en-US", {
       hour: "2-digit",
       minute: "2-digit"
     }).format(new Date(dateString))
@@ -149,6 +126,7 @@ const loadFocusSettings = (): FocusSettings => {
 
 function Focus() {
   const { addNotification } = useNotification()
+  const { language, t } = useLanguage()
   const initialSettings = loadFocusSettings()
 
   const [mode, setMode] = useState<FocusMode>(initialSettings.mode)
@@ -168,17 +146,11 @@ function Focus() {
   const [soundOn, setSoundOn] = useState(true)
   const [bgSoundOn, setBgSoundOn] = useState(initialSettings.bgSoundOn)
 
-  // User-provided YouTube link
+  // Kept under its existing settings key for compatibility with saved preferences.
   const [youtubeUrl, setYoutubeUrl] = useState(initialSettings.youtubeUrl)
 
   const ambientAudioRef = useRef<HTMLAudioElement | null>(null)
   const ambientVolumeRafRef = useRef<number | null>(null)
-
-  const ytPlayerRef = useRef<YouTubePlayer | null>(null)
-  const ytReadyRef = useRef<boolean>(false)
-  const ytPlayerBuiltForUrlRef = useRef<string>("")
-  const ytVolumeRef = useRef<number>(ambientVolume)
-  const shouldPlayYoutubeRef = useRef<boolean>(false)
 
   useEffect(() => {
     localStorage.setItem(
@@ -200,177 +172,10 @@ function Focus() {
     localStorage.setItem("focus-completed-pomodoros", JSON.stringify(completedPomodoros))
   }, [completedPomodoros])
 
-  const youtubeEmbedUrl = useMemo(() => {
-    if (!youtubeUrl || typeof window === "undefined") return ""
-    return getYoutubeEmbedUrl(youtubeUrl.trim())
-  }, [youtubeUrl])
-
-  const youtubePlayerUrl = useMemo(() => {
-    if (!youtubeEmbedUrl || typeof window === "undefined") return ""
-
-    try {
-      const url = new URL(youtubeEmbedUrl)
-      // IFrame Player API'nin mevcut iframe'i kontrol edebilmesi için gereklidir.
-      url.searchParams.set("enablejsapi", "1")
-      url.searchParams.set("origin", window.location.origin)
-      return url.toString()
-    } catch {
-      return youtubeEmbedUrl
-    }
-  }, [youtubeEmbedUrl])
-
   const directAudioUrl = useMemo(() => {
     if (!youtubeUrl || typeof window === "undefined") return ""
     return getDirectAudioUrl(youtubeUrl)
   }, [youtubeUrl])
-
-  const youtubeIframeKey = useMemo(() => {
-    return youtubePlayerUrl || "empty-youtube-url"
-  }, [youtubePlayerUrl])
-
-  const shouldPlayYoutube = isWorkSession && isRunning && bgSoundOn && !!(youtubeEmbedUrl && youtubeEmbedUrl.trim())
-
-  useEffect(() => {
-    shouldPlayYoutubeRef.current = shouldPlayYoutube
-  }, [shouldPlayYoutube])
-
-  const setYoutubeVolume = useCallback((volume: number) => {
-    const player = ytPlayerRef.current
-    if (!player || typeof player.setVolume !== "function") return
-
-    try {
-      player.setVolume(Math.round(Math.max(0, Math.min(1, volume)) * 100))
-    } catch {
-      // ignore
-    }
-  }, [])
-
-  // YouTube IFrame API yükleme ve oynatıcıyı güvenli şekilde oluşturma
-  useEffect(() => {
-    if (typeof window === "undefined" || !youtubePlayerUrl) return
-
-    let cancelled = false
-    let playerInstance: YouTubePlayer | null = null
-
-    const buildPlayer = () => {
-      if (cancelled || !window.YT?.Player) return
-
-      const iframe = document.getElementById("youtube-ambient-iframe")
-      if (!iframe || iframe.tagName !== "IFRAME") return
-      if (ytPlayerRef.current) return
-
-      try {
-        playerInstance = new window.YT.Player(iframe, {
-          events: {
-            onReady: (event: YouTubePlayerEvent) => {
-              if (cancelled) {
-                try {
-                  event.target.destroy()
-                } catch {
-                  // ignore
-                }
-                return
-              }
-
-              ytPlayerRef.current = event.target
-              ytReadyRef.current = true
-              ytPlayerBuiltForUrlRef.current = youtubePlayerUrl
-              setYoutubeVolume(ytVolumeRef.current)
-
-              try {
-                if (shouldPlayYoutubeRef.current) {
-                  event.target.unMute()
-                  event.target.setVolume(Math.round(Math.max(0, Math.min(1, ytVolumeRef.current)) * 100))
-                  event.target.playVideo()
-                } else {
-                  event.target.pauseVideo()
-                }
-              } catch {
-                // ignore
-              }
-            },
-            onError: (event: YouTubePlayerEvent) => {
-              console.warn("YouTube player error:", event.data)
-            }
-          }
-        })
-
-        ytPlayerRef.current = playerInstance
-      } catch (error: unknown) {
-        console.warn("YouTube player oluşturulamadı:", error)
-      }
-    }
-
-    const handleApiReady = () => {
-      if (cancelled) return
-      ytReadyRef.current = true
-      buildPlayer()
-    }
-
-    if (window.YT?.Player) {
-      handleApiReady()
-    } else {
-      // Başka bir bileşenin tanımladığı callback'i de koru.
-      const previousCallback = window.onYouTubeIframeAPIReady
-      window.onYouTubeIframeAPIReady = () => {
-        if (typeof previousCallback === "function") previousCallback()
-        handleApiReady()
-      }
-
-      let script = document.getElementById("youtube-iframe-api") as HTMLScriptElement | null
-      if (!script) {
-        script = document.createElement("script")
-        script.id = "youtube-iframe-api"
-        script.src = "https://www.youtube.com/iframe_api"
-        script.async = true
-        document.head.appendChild(script)
-      }
-    }
-
-    return () => {
-      cancelled = true
-      ytReadyRef.current = false
-      ytPlayerBuiltForUrlRef.current = ""
-
-      const player = playerInstance || ytPlayerRef.current
-      if (player && typeof player.destroy === "function") {
-        try {
-          player.destroy()
-        } catch {
-          // ignore
-        }
-      }
-
-      if (ytPlayerRef.current === player) {
-        ytPlayerRef.current = null
-      }
-    }
-  }, [setYoutubeVolume, youtubePlayerUrl])
-
-  // Volume'ü YouTube player'a bas
-  useEffect(() => {
-    ytVolumeRef.current = ambientVolume
-    setYoutubeVolume(ambientVolume)
-  }, [ambientVolume, setYoutubeVolume])
-
-  // Timer start/stop'a göre YouTube play/pause
-  useEffect(() => {
-    if (!youtubePlayerUrl || !youtubePlayerUrl.trim()) return
-
-    if (!ytReadyRef.current || !ytPlayerRef.current) return
-
-    if (ytPlayerBuiltForUrlRef.current !== youtubePlayerUrl) return
-
-    try {
-      if (shouldPlayYoutube) {
-        ytPlayerRef.current.playVideo()
-      } else {
-        ytPlayerRef.current.pauseVideo()
-      }
-    } catch {
-      // ignore
-    }
-  }, [shouldPlayYoutube, youtubePlayerUrl])
 
   useEffect(() => {
     if (!isRunning || !bgSoundOn) {
@@ -378,19 +183,13 @@ function Focus() {
       return
     }
 
-    // Autoplay politikası: YouTube set edilecekse mp3 çalma
-    if (isWorkSession && youtubeEmbedUrl && youtubeEmbedUrl.trim()) {
-      // YouTube mp3 yerine iframe/player tarafından yönetilir
-      stopAmbientSound()
-    } else {
-      playAmbientSound()
-    }
+    playAmbientSound()
 
     return () => {
       if (!isRunning) stopAmbientSound()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isRunning, bgSoundOn, youtubeEmbedUrl, directAudioUrl, isWorkSession])
+  }, [isRunning, bgSoundOn, directAudioUrl])
 
   useEffect(() => {
     if (typeof window === "undefined") return
@@ -540,24 +339,21 @@ function Focus() {
 
   const handleRunningToggle = () => {
     const willStart = !isRunning
-    const shouldStartYoutube = willStart && isWorkSession && bgSoundOn && !!youtubeEmbedUrl
+    if (willStart && bgSoundOn && getYoutubeEmbedUrl(youtubeUrl)) {
+      addNotification(
+        t("YouTube bağlantısı gizli ses olarak çalınamaz. Doğrudan MP3/AAC bağlantısı girin.", "YouTube links cannot be used as hidden audio. Enter a direct MP3/AAC URL."),
+        "warning",
+        5000
+      )
+      return
+    }
 
-    // Durumu effect beklemeden güncelle: oynatıcı henüz yükleniyorsa onReady bunu kullanır.
-    shouldPlayYoutubeRef.current = shouldStartYoutube
+    if (willStart && bgSoundOn && directAudioUrl) {
+      playAmbientSound()
+    }
 
-    // playVideo çağrısını doğrudan kullanıcı tıklamasında yap.
-    if (youtubeEmbedUrl && bgSoundOn && isWorkSession && ytReadyRef.current && ytPlayerRef.current) {
-      try {
-        if (willStart) {
-          ytPlayerRef.current.unMute()
-          ytPlayerRef.current.setVolume(Math.round(Math.max(0, Math.min(1, ambientVolume)) * 100))
-          ytPlayerRef.current.playVideo()
-        } else {
-          ytPlayerRef.current.pauseVideo()
-        }
-      } catch (error: unknown) {
-        console.warn("YouTube playback command failed:", error)
-      }
+    if (!willStart) {
+      stopAmbientSound()
     }
 
     setIsRunning(willStart)
@@ -585,7 +381,7 @@ function Focus() {
       setSecondsLeft(nextBreak * 60)
       setCycleCount(isLongBreak ? 0 : nextCycle)
 
-      const message = isLongBreak ? "Uzun mola zamanı! (Long break time!)" : "Kısa mola zamanı! (Short break time!)"
+      const message = isLongBreak ? t("Uzun mola zamanı!", "Long break time!") : t("Kısa mola zamanı!", "Short break time!")
       addNotification(message, "success", 4500)
       sendBrowserNotification(message)
       playSound("break")
@@ -593,8 +389,8 @@ function Focus() {
       setIsWorkSession(true)
       setMottoIndex(0)
       setSecondsLeft(workMinutes * 60)
-      addNotification("Çalışma zamanı! Odaklanmaya geri dön. (Work time! Return to focus.)", "info", 4500)
-      sendBrowserNotification("Çalışma zamanı! Odaklanmaya geri dön. (Work time! Return to focus.)")
+      addNotification(t("Çalışma zamanı! Odaklanmaya geri dön.", "Work time! Return to focus."), "info", 4500)
+      sendBrowserNotification(t("Çalışma zamanı! Odaklanmaya geri dön.", "Work time! Return to focus."))
       playSound("work")
     }
   }, [
@@ -606,6 +402,7 @@ function Focus() {
     playSound,
     sendBrowserNotification,
     shortBreakMinutes,
+    t,
     workMinutes
   ])
 
@@ -649,20 +446,14 @@ function Focus() {
 
   useEffect(() => {
     if (!ambientAudioRef.current) return
-    if (youtubeEmbedUrl && youtubeEmbedUrl.trim()) return
     if (!directAudioUrl) return
 
     const targetVolume = Math.max(0, Math.min(1, ambientVolume))
     smoothSetAmbientVolume(targetVolume)
-  }, [ambientVolume, isRunning, youtubeEmbedUrl, directAudioUrl, smoothSetAmbientVolume])
+  }, [ambientVolume, isRunning, directAudioUrl, smoothSetAmbientVolume])
 
   function playAmbientSound() {
     if (typeof window === "undefined") {
-      stopAmbientSound()
-      return
-    }
-
-    if (youtubeEmbedUrl && youtubeEmbedUrl.trim()) {
       stopAmbientSound()
       return
     }
@@ -676,6 +467,7 @@ function Focus() {
       if (!ambientAudioRef.current) {
         ambientAudioRef.current = new Audio()
         ambientAudioRef.current.loop = true
+        ambientAudioRef.current.preload = "auto"
       }
 
       if (ambientAudioRef.current.src !== directAudioUrl) {
@@ -685,13 +477,26 @@ function Focus() {
       const targetVolume = Math.max(0, Math.min(1, ambientVolume))
       ambientAudioRef.current.volume = ambientAudioRef.current.volume || 0.0001
       smoothSetAmbientVolume(targetVolume)
+      if (!ambientAudioRef.current.paused) return
 
       const playPromise = ambientAudioRef.current.play()
       if (playPromise !== undefined) {
-        playPromise.catch((error: unknown) => console.warn("Ambient audio playback error", error))
+        playPromise.catch((error: unknown) => {
+          console.warn("Ambient audio playback error", error)
+          addNotification(
+            t("Ses kaynağı oynatılamadı. Doğrudan ve erişilebilir bir MP3/AAC bağlantısı kullanın.", "The audio source could not be played. Use a direct, accessible MP3/AAC URL."),
+            "error",
+            5000
+          )
+        })
       }
     } catch (error: unknown) {
       console.warn("Ambient sound setup error", error)
+      addNotification(
+        t("Ses kaynağı başlatılamadı.", "The audio source could not be started."),
+        "error",
+        5000
+      )
     }
   }
 
@@ -708,16 +513,18 @@ function Focus() {
     setIsWorkSession(true)
     setMottoIndex(0)
     setIsRunning(false)
-    addNotification("Özel süreler kaydedildi. (Custom durations saved.)", "success", 3000)
+    addNotification(t("Özel süreler kaydedildi.", "Custom durations saved."), "success", 3000)
   }
 
   const isWarning = isRunning && secondsLeft <= 10
-  const sessionLabel = isWorkSession ? "Çalışma (Work)" : "Mola (Break)"
-  const sessionSubLabel = isWorkSession ? "Tam konsantre ol (Stay fully focused)" : "Rahatlamak için zaman (Time to relax)"
+  const sessionLabel = isWorkSession ? t("Çalışma", "Work") : t("Mola", "Break")
+  const sessionSubLabel = isWorkSession
+    ? t("Tam konsantre ol", "Stay fully focused")
+    : t("Rahatlamak için zaman", "Time to relax")
 
   const [mottoIndex, setMottoIndex] = useState(0)
   const mottos = isWorkSession ? WORK_MOTTOS : BREAK_MOTTOS
-  const motto = mottos[mottoIndex % mottos.length]
+  const motto = localizeBilingualText(mottos[mottoIndex % mottos.length], language)
 
   useEffect(() => {
     if (!isRunning) return
@@ -750,29 +557,6 @@ function Focus() {
         isWorkSession ? "focus-page--work" : "focus-page--break"
       }`}
     >
-      <iframe
-        id="youtube-ambient-iframe"
-        key={youtubeIframeKey}
-        width="200"
-        height="200"
-        src={youtubePlayerUrl || ""}
-        title="YouTube arka plan sesi"
-        allow="autoplay; encrypted-media; picture-in-picture"
-        referrerPolicy="strict-origin-when-cross-origin"
-        style={{
-          position: "fixed",
-          width: "200px",
-          height: "200px",
-          left: "-10000px",
-          top: 0,
-          opacity: 0,
-          pointerEvents: "none",
-          border: 0
-        }}
-        tabIndex={-1}
-        aria-hidden="true"
-      />
-
       <div className="focus-wave focus-wave--work" aria-hidden="true" />
       <div className={`focus-wave focus-wave--break ${isWorkSession ? "focus-wave--hidden" : ""}`} aria-hidden="true" />
       <div
@@ -787,11 +571,12 @@ function Focus() {
         <section className="glass-card p-5 sm:p-8 rounded-3xl border border-white/10 shadow-2xl overflow-hidden">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-              <h1 className="text-3xl sm:text-4xl font-bold">Odaklanma Modları (Focus Modes)</h1>
+              <h1 className="text-3xl sm:text-4xl font-bold">{t("Odaklanma modları", "Focus Modes")}</h1>
               <p className="text-zinc-300 mt-2 max-w-2xl text-sm sm:text-base">
-                Pomodoro tempo, çalışma ve mola sürelerini özelleştirebileceğin bir odak alanı.
-                Zamanın sonuna yaklaştığında görsel uyarılar ve ekran bildirimleri alırsın.
-                (A focus area where you can customize Pomodoro, work, and break durations. You get visual alerts and screen notifications near the end.)
+                {t(
+                  "Pomodoro çalışma ve mola sürelerini özelleştir. Süre bitimine yaklaşınca görsel ve ekran bildirimleri al.",
+                  "Customize Pomodoro work and break durations. Get visual and on-screen alerts as time runs out."
+                )}
               </p>
             </div>
 
@@ -803,7 +588,7 @@ function Focus() {
                   onChange={() => setSoundOn((prev: boolean) => !prev)}
                   className="h-4 w-4 rounded border-zinc-700 bg-zinc-800 text-blue-500 focus:ring-blue-400"
                 />
-                Ses efektleri (Sound effects)
+                {t("Ses efektleri", "Sound effects")}
               </label>
 
               <label className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-zinc-900/80 px-4 py-3 text-sm text-zinc-200">
@@ -813,7 +598,7 @@ function Focus() {
                   onChange={() => setBgSoundOn((prev: boolean) => !prev)}
                   className="h-4 w-4 rounded border-zinc-700 bg-zinc-800 text-blue-500 focus:ring-blue-400"
                 />
-                Arka plan sesi (Background sound)
+                {t("Arka plan sesi", "Background sound")}
               </label>
 
               <div className="flex flex-wrap gap-2 sm:gap-3">
@@ -826,7 +611,7 @@ function Focus() {
                       mode === preset ? "bg-blue-500 text-white" : "bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
                     }`}
                   >
-                    {preset === "pomodoro" ? "Pomodoro" : preset === "quick" ? "Hızlı (Quick)" : "Uzun (Long)"}
+                    {preset === "pomodoro" ? "Pomodoro" : preset === "quick" ? t("Hızlı", "Quick") : t("Uzun", "Long")}
                   </button>
                 ))}
               </div>
@@ -838,7 +623,7 @@ function Focus() {
           <section className="glass-card p-5 sm:p-8 rounded-3xl border border-white/10 shadow-2xl relative overflow-hidden">
             <div className="flex items-center justify-between mb-6 gap-4">
               <div>
-                <p className="text-sm uppercase tracking-[0.3em] text-blue-300">{sessionLabel} Zamanlayıcı (Timer)</p>
+                <p className="text-sm uppercase tracking-[0.3em] text-blue-300">{t(`${sessionLabel} zamanlayıcı`, `${sessionLabel} Timer`)}</p>
                 <h2 className="text-3xl sm:text-4xl font-bold mt-3">{formatTime(secondsLeft)}</h2>
               </div>
               <div className="text-right">
@@ -848,7 +633,7 @@ function Focus() {
                     isWorkSession ? "bg-green-500/20 text-green-300" : "bg-sky-500/20 text-sky-300"
                   }`}
                 >
-                  {isWorkSession ? "Çalışma (Work)" : "Mola (Break)"}
+                  {sessionLabel}
                 </span>
               </div>
             </div>
@@ -899,46 +684,46 @@ function Focus() {
                 onClick={handleRunningToggle}
                 className="flex-1 sm:flex-none rounded-2xl bg-blue-500 px-6 py-3 font-semibold text-white hover:bg-blue-400"
               >
-                {isRunning ? "Duraklat (Pause)" : "Başlat (Start)"}
+                {isRunning ? t("Duraklat", "Pause") : t("Başlat", "Start")}
               </button>
               <button
                 type="button"
                 onClick={resetTimer}
                 className="flex-1 sm:flex-none rounded-2xl border border-white/10 bg-white/5 px-6 py-3 text-white hover:bg-white/10"
               >
-                Sıfırla (Reset)
+                {t("Sıfırla", "Reset")}
               </button>
               <button
                 type="button"
                 onClick={handleCustomSave}
                 className="flex-1 rounded-2xl border border-emerald-500 bg-emerald-500/10 px-6 py-3 text-emerald-200 hover:bg-emerald-500/20 sm:flex-none"
               >
-                Ayarları Kaydet (Save Settings)
+                {t("Ayarları kaydet", "Save Settings")}
               </button>
             </div>
 
             <div className="mt-8 grid gap-4 sm:grid-cols-3">
               <div className="rounded-3xl border border-white/10 bg-white/5 p-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">Çalışma süresi (Work duration)</p>
-                <p className="mt-3 text-3xl font-semibold">{workMinutes} dk</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">{t("Çalışma süresi", "Work duration")}</p>
+                <p className="mt-3 text-3xl font-semibold">{workMinutes} {t("dk", "min")}</p>
               </div>
               <div className="rounded-3xl border border-white/10 bg-white/5 p-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">Kısa mola (Short break)</p>
-                <p className="mt-3 text-3xl font-semibold">{shortBreakMinutes} dk</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">{t("Kısa mola", "Short break")}</p>
+                <p className="mt-3 text-3xl font-semibold">{shortBreakMinutes} {t("dk", "min")}</p>
               </div>
               <div className="rounded-3xl border border-white/10 bg-white/5 p-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">Uzun mola (Long break)</p>
-                <p className="mt-3 text-3xl font-semibold">{longBreakMinutes} dk</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">{t("Uzun mola", "Long break")}</p>
+                <p className="mt-3 text-3xl font-semibold">{longBreakMinutes} {t("dk", "min")}</p>
               </div>
             </div>
             <div className="mt-8 rounded-3xl border border-white/10 bg-zinc-950/30 p-5">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-lg font-semibold text-white">Tamamlanan Pomodorolar (Completed Pomodoros)</h3>
-                  <p className="text-sm text-zinc-400">Son odak oturumların burada listelenir. (Your latest focus sessions are listed here.)</p>
+                  <h3 className="text-lg font-semibold text-white">{t("Tamamlanan Pomodorolar", "Completed Pomodoros")}</h3>
+                  <p className="text-sm text-zinc-400">{t("Son odak oturumların burada listelenir.", "Your latest focus sessions are listed here.")}</p>
                 </div>
                 <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-sm font-semibold text-emerald-300">
-                  {completedPomodoros.length} oturum (sessions)
+                  {completedPomodoros.length} {t("oturum", "sessions")}
                 </span>
               </div>
 
@@ -954,31 +739,31 @@ function Focus() {
                           {index + 1}
                         </span>
                         <div className="min-w-0">
-                          <p className="truncate font-semibold text-white">{pomodoro.mode}</p>
-                          <p className="text-sm text-zinc-400">{pomodoro.minutes} dk odak ({pomodoro.minutes} min focus)</p>
+                          <p className="truncate font-semibold text-white">{localizeBilingualText(pomodoro.mode, language)}</p>
+                          <p className="text-sm text-zinc-400">{pomodoro.minutes} {t("dk odak", "min focus")}</p>
                         </div>
                       </div>
                       <span className="shrink-0 text-sm font-medium text-zinc-300">
-                        {formatCompletedTime(pomodoro.completedAt)}
+                        {formatCompletedTime(pomodoro.completedAt, language)}
                       </span>
                     </div>
                   ))}
                 </div>
               ) : (
                 <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.03] px-4 py-6 text-center text-sm text-zinc-400">
-                  İlk çalışma oturumunu tamamladığında burada görünecek. (It will appear here after your first work session.)
+                  {t("İlk çalışma oturumunu tamamladığında burada görünecek.", "It will appear here after your first work session.")}
                 </div>
               )}
             </div>
           </section>
 
           <section className="glass-card rounded-3xl border border-white/10 p-5 shadow-2xl sm:p-8">
-            <h3 className="text-2xl font-semibold mb-4">Özelleştirilebilir Süreler (Custom Durations)</h3>
-            <p className="text-zinc-400 mb-6">Kendi çalışma ve mola sürelerini gir. (Enter your own work and break durations.)</p>
+            <h3 className="text-2xl font-semibold mb-4">{t("Özelleştirilebilir süreler", "Custom Durations")}</h3>
+            <p className="text-zinc-400 mb-6">{t("Kendi çalışma ve mola sürelerini gir.", "Enter your own work and break durations.")}</p>
 
             <div className="space-y-4 mb-8">
               <label className="block">
-                <span className="text-sm text-zinc-200">Çalışma süresi (dakika) (Work duration in minutes)</span>
+                <span className="text-sm text-zinc-200">{t("Çalışma süresi (dakika)", "Work duration (minutes)")}</span>
                 <input
                   type="number"
                   min="1"
@@ -988,7 +773,7 @@ function Focus() {
                 />
               </label>
               <label className="block">
-                <span className="text-sm text-zinc-200">Kısa mola (dakika) (Short break in minutes)</span>
+                <span className="text-sm text-zinc-200">{t("Kısa mola (dakika)", "Short break (minutes)")}</span>
                 <input
                   type="number"
                   min="1"
@@ -998,7 +783,7 @@ function Focus() {
                 />
               </label>
               <label className="block">
-                <span className="text-sm text-zinc-200">Uzun mola (dakika) (Long break in minutes)</span>
+                <span className="text-sm text-zinc-200">{t("Uzun mola (dakika)", "Long break (minutes)")}</span>
                 <input
                   type="number"
                   min="1"
@@ -1010,9 +795,9 @@ function Focus() {
             </div>
 
             <div className="border-t border-white/10 pt-6">
-              <h4 className="text-lg font-semibold mb-3">Ses Efektleri (Sound Effects)</h4>
+              <h4 className="text-lg font-semibold mb-3">{t("Ses efektleri", "Sound Effects")}</h4>
               <label className="block mb-4">
-                <span className="text-sm text-zinc-200">Bildirim sesi seç (Choose notification sound)</span>
+                <span className="text-sm text-zinc-200">{t("Bildirim sesi seç", "Choose notification sound")}</span>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   {Object.values(SOUND_TYPES).map((sound) => (
                     <button
@@ -1025,7 +810,11 @@ function Focus() {
                           : "bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
                       }`}
                     >
-                      {sound.label}
+                      {sound.key === "chime"
+                        ? t("Çan sesi", "Chime")
+                        : sound.key === "digital"
+                          ? t("Dijital", "Digital")
+                          : localizeBilingualText(sound.label, language)}
                     </button>
                   ))}
                 </div>
@@ -1043,21 +832,35 @@ function Focus() {
                     : "bg-zinc-800 text-zinc-500 cursor-not-allowed"
                 }`}
               >
-                🔊 Sesi Test Et (Test Sound)
+                🔊 {t("Sesi test et", "Test Sound")}
               </button>
             </div>
 
             <div className="border-t border-white/10 pt-6 mt-6">
-              <h4 className="text-lg font-semibold mb-3">Arka Plan Sesi (Background Sound)</h4>
+              <h4 className="text-lg font-semibold mb-3">{t("Arka plan sesi", "Background Sound")}</h4>
 
               <div className="mb-4">
-                <span className="text-sm text-zinc-200 mb-2 block">Kendi ses URL’in (mp3/aac direkt link) (Your audio URL)</span>
+                <span className="text-sm text-zinc-200 mb-2 block">{t("Doğrudan ses dosyası bağlantısı", "Direct audio file URL")}</span>
+                <p className="mb-2 text-xs text-zinc-400">
+                  {t(
+                    "Gizli arka plan sesi için doğrudan MP3/AAC bağlantısı kullanın. YouTube bağlantıları desteklenmez.",
+                    "Use a direct MP3/AAC URL for hidden background audio. YouTube links are not supported."
+                  )}
+                </p>
                 <input
                   value={youtubeUrl}
                   onChange={(e) => setYoutubeUrl(e.target.value)}
-                  placeholder="https://.../audio.mp3 veya YouTube video linki"
+                  placeholder="https://example.com/audio.mp3"
                   className="w-full mt-2 px-4 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-white outline-none focus:border-blue-400"
                 />
+                {getYoutubeEmbedUrl(youtubeUrl) && (
+                  <p role="alert" className="mt-2 text-sm text-amber-300">
+                    {t(
+                      "YouTube oynatıcısı gizli ses için kullanılamaz. Doğrudan MP3/AAC bağlantısı girin.",
+                      "YouTube players cannot be used for hidden audio. Enter a direct MP3/AAC URL."
+                    )}
+                  </p>
+                )}
 
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                   <button
@@ -1065,25 +868,39 @@ function Focus() {
                     onClick={() => {
                       const v = youtubeUrl.trim()
                       if (!v) {
-                        addNotification("Lütfen bir ses URL'i gir. (Please enter an audio URL.)", "error", 3000)
+                        addNotification(t("Lütfen bir ses URL'si gir.", "Please enter an audio URL."), "error", 3000)
+                        return
+                      }
+                      if (getYoutubeEmbedUrl(v)) {
+                        addNotification(
+                          t("YouTube bağlantısı gizli ses olarak çalınamaz. Doğrudan MP3/AAC URL'si girin.", "YouTube links cannot be played as hidden audio. Enter a direct MP3/AAC URL."),
+                          "warning",
+                          5000
+                        )
+                        return
+                      }
+                      if (!getDirectAudioUrl(v)) {
+                        addNotification(
+                          t("Geçerli bir doğrudan MP3/AAC URL'si girin.", "Enter a valid direct MP3/AAC URL."),
+                          "error",
+                          4000
+                        )
                         return
                       }
                       setYoutubeUrl(v)
-                      addNotification("YouTube/Link kaydedildi. Timer ile otomatik açılır. (YouTube/link saved. It starts automatically with the timer.)", "success", 3000)
+                      addNotification(t("Ses bağlantısı kaydedildi. Zamanlayıcı başlayınca çalacak.", "Audio link saved. It will play when the timer starts."), "success", 3000)
                     }}
                     className="rounded-lg bg-blue-500 px-4 py-2 text-sm font-semibold hover:bg-blue-400"
                   >
-                    Uygula (Apply)
+                    {t("Uygula", "Apply")}
                   </button>
 
                   <button
                     type="button"
-                    onClick={() => {
-                      setYoutubeUrl("")
-                    }}
+                    onClick={() => setYoutubeUrl("")}
                     className="rounded-lg bg-zinc-800 px-4 py-2 text-sm font-semibold hover:bg-zinc-700"
                   >
-                    Temizle (Clear)
+                    {t("Temizle", "Clear")}
                   </button>
                 </div>
               </div>
@@ -1093,30 +910,17 @@ function Focus() {
                   type="button"
                   onClick={() => {
                     if (!bgSoundOn) {
-                      addNotification("Arka plan sesi kapalı. (Background sound is off.)", "warning", 2500)
+                      addNotification(t("Arka plan sesi kapalı.", "Background sound is off."), "warning", 2500)
                       return
                     }
 
-                    if (youtubeEmbedUrl) {
-                      if (!ytPlayerRef.current || !ytReadyRef.current) {
-                        addNotification("YouTube oynatıcısı henüz hazır değil. Birkaç saniye sonra tekrar dene.", "warning", 3000)
-                        return
-                      }
-                      try {
-                        ytPlayerRef.current.unMute()
-                        ytPlayerRef.current.setVolume(Math.round(Math.max(0, Math.min(1, ambientVolume)) * 100))
-                        ytPlayerRef.current.playVideo()
-                        shouldPlayYoutubeRef.current = true
-                        addNotification("YouTube arka plan sesi başlatılıyor.", "info", 3000)
-                      } catch (error: unknown) {
-                        console.warn("YouTube test playback failed:", error)
-                        addNotification("YouTube sesi başlatılamadı. Tarayıcı oynatmayı engellemiş olabilir.", "error", 3500)
-                      }
+                    if (getYoutubeEmbedUrl(youtubeUrl)) {
+                      addNotification(t("YouTube gizli oynatma desteklenmiyor. Doğrudan MP3/AAC bağlantısı kullanın.", "Hidden YouTube playback is not supported. Use a direct MP3/AAC URL."), "warning", 5000)
                       return
                     }
 
                     if (!directAudioUrl) {
-                      addNotification("Lütfen önce direkt audio URL veya YouTube linki gir. (Please enter a direct audio URL or YouTube link first.)", "warning", 3000)
+                      addNotification(t("Önce doğrudan MP3/AAC URL'si girin.", "Enter a direct MP3/AAC URL first."), "warning", 3000)
                       return
                     }
 
@@ -1124,28 +928,22 @@ function Focus() {
                   }}
                   className="rounded-lg bg-blue-500/20 px-4 py-2 text-sm font-semibold text-blue-200 hover:bg-blue-500/30"
                 >
-                  Arka Planı Test Et (Test Background)
+                  {t("Arka plan sesini test et", "Test Background Audio")}
                 </button>
                 <button
                   type="button"
                   onClick={() => {
                     stopAmbientSound()
-                    shouldPlayYoutubeRef.current = false
-                    try {
-                      ytPlayerRef.current?.pauseVideo()
-                    } catch {
-                      // ignore
-                    }
                   }}
                   className="rounded-lg bg-zinc-800 px-4 py-2 text-sm font-semibold text-zinc-200 hover:bg-zinc-700"
                 >
-                  Sesi Durdur (Stop Sound)
+                  {t("Sesi durdur", "Stop Sound")}
                 </button>
               </div>
 
               <label className="mt-5 block rounded-2xl border border-white/10 bg-white/5 p-4">
                 <span className="mb-3 flex items-center justify-between gap-3 text-sm text-zinc-200">
-                  <span>Ses seviyesi (Volume)</span>
+                  <span>{t("Ses seviyesi", "Volume")}</span>
                   <span className="rounded-full bg-zinc-900 px-3 py-1 font-semibold text-blue-200">
                     {Math.round(ambientVolume * 100)}%
                   </span>

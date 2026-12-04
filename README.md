@@ -31,6 +31,12 @@ TaskFlow; görev yönetimi, odaklanma sistemi, Pomodoro zamanlayıcısı, üretk
 - Ambient background sounds
 - Productivity-focused workspace
 - Custom audio support
+- Direct MP3/AAC audio URLs play as hidden background audio when the timer starts
+- YouTube links are not accepted as hidden audio sources
+
+## 🌐 Languages
+- Turkish and English interface
+- Language preference is saved in localStorage
 
 ---
 
@@ -175,9 +181,10 @@ TaskFlow includes basic unit testing infrastructure.
 ## Test Files
 
 ```bash
-src/context/BadgeContext.test.jsx
-src/context/NotificationContext.test.jsx
-src/pages/Focus.test.jsx
+src/context/BadgeContext.test.tsx
+src/context/LanguageContext.test.ts
+src/context/NotificationContext.test.tsx
+src/utils/focusHelpers.test.ts
 ```
 
 ---

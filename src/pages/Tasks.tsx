@@ -2,11 +2,13 @@
 import TaskCard from "../components/TaskCard"
 import { useBadge } from "../context/BadgeContext"
 import { useNotification } from "../context/NotificationContext"
+import { localizeBilingualText, useLanguage } from "../context/LanguageContext"
 import type { Task } from "../data/types"
 
 function Tasks() {
   const { checkAndAwardBadges } = useBadge()
   const { addNotification } = useNotification()
+  const { language, t } = useLanguage()
 
   const [tasks, setTasks] = useState<Task[]>(() => {
     const savedTasks = localStorage.getItem("tasks")
@@ -15,17 +17,17 @@ function Tasks() {
       : [
           {
             id: 1,
-            title: "UI Design System",
-            description: "Create reusable UI components",
+            title: t("UI Tasarım Sistemi", "UI Design System"),
+            description: t("Yeniden kullanılabilir arayüz bileşenleri oluştur", "Create reusable UI components"),
             status: "In Progress",
-            deadline: "2 days left"
+            deadline: t("2 gün kaldı", "2 days left")
           },
           {
             id: 2,
-            title: "Authentication Page",
-            description: "Build login system",
+            title: t("Kimlik Doğrulama Sayfası", "Authentication Page"),
+            description: t("Giriş sistemi oluştur", "Build login system"),
             status: "Completed",
-            deadline: "Done"
+            deadline: t("Tamamlandı", "Done")
           }
         ]
   })
@@ -45,10 +47,14 @@ function Tasks() {
     // Yeni rozetler kazanıldıysa bildirim göster
     if (newBadges.length > 0) {
       newBadges.forEach((badge) => {
-        addNotification(`🎉 Yeni rozet: ${badge.name}!`, "success", 4000)
+        addNotification(
+          t("🎉 Yeni rozet: " + localizeBilingualText(badge.name, language) + "!", "🎉 New badge: " + localizeBilingualText(badge.name, language) + "!"),
+          "success",
+          4000
+        )
       })
     }
-  }, [tasks, checkAndAwardBadges, addNotification])
+  }, [tasks, checkAndAwardBadges, addNotification, language, t])
 
   function deleteTask(id:Task["id"]) {
     setTasks((prev) => prev.filter((t) => t.id !== id))
@@ -110,25 +116,25 @@ function Tasks() {
       {isEditing && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center px-4">
           <div className="bg-zinc-900 p-6 rounded-lg w-[92vw] max-w-md border border-white/10">
-            <h2 className="text-xl mb-4 font-semibold">Görevi Düzenle (Edit Task)</h2>
+            <h2 className="text-xl mb-4 font-semibold">{t("Görevi düzenle", "Edit Task")}</h2>
 
             <input
               className="w-full mb-3 p-3 rounded-lg bg-zinc-800 border border-zinc-700 text-white"
               value={editTitle}
               onChange={(e) => setEditTitle(e.target.value)}
-              placeholder="Başlık (Title)"
+              placeholder={t("Başlık", "Title")}
             />
 
             <input
               className="w-full mb-4 p-3 rounded-lg bg-zinc-800 border border-zinc-700 text-white"
               value={editDesc}
               onChange={(e) => setEditDesc(e.target.value)}
-              placeholder="Açıklama (Description)"
+              placeholder={t("Açıklama", "Description")}
             />
 
             <div className="flex flex-col sm:flex-row gap-2">
               <button onClick={updateTask} className="bg-green-500 px-4 py-2 rounded w-full sm:w-auto">
-                Kaydet (Save)
+                {t("Kaydet", "Save")}
               </button>
 
               <button
@@ -138,7 +144,7 @@ function Tasks() {
                 }}
                 className="bg-red-500 px-4 py-2 rounded w-full sm:w-auto"
               >
-                İptal (Cancel)
+                {t("İptal", "Cancel")}
               </button>
             </div>
           </div>
