@@ -148,9 +148,11 @@ function Focus() {
 
   // Kept under its existing settings key for compatibility with saved preferences.
   const [youtubeUrl, setYoutubeUrl] = useState(initialSettings.youtubeUrl)
+  const [youtubePlaybackRequested, setYoutubePlaybackRequested] = useState(false)
 
   const ambientAudioRef = useRef<HTMLAudioElement | null>(null)
   const ambientVolumeRafRef = useRef<number | null>(null)
+  const youtubeIframeRef = useRef<HTMLIFrameElement | null>(null)
 
   useEffect(() => {
     localStorage.setItem(
@@ -176,6 +178,48 @@ function Focus() {
     if (!youtubeUrl || typeof window === "undefined") return ""
     return getDirectAudioUrl(youtubeUrl)
   }, [youtubeUrl])
+
+  const youtubeEmbedUrl = useMemo(() => {
+    if (typeof window === "undefined") return ""
+    const embedUrl = getYoutubeEmbedUrl(youtubeUrl, window.location.origin)
+    if (!embedUrl) return ""
+
+    const url = new URL(embedUrl)
+    url.searchParams.set("autoplay", youtubePlaybackRequested ? "1" : "0")
+    url.searchParams.set("mute", "0")
+    return url.toString()
+  }, [youtubeUrl, youtubePlaybackRequested])
+
+  useEffect(() => {
+    if (!youtubeEmbedUrl) return
+
+    const timeoutId = window.setTimeout(() => {
+      const iframe = youtubeIframeRef.current
+      if (!iframe?.contentWindow) return
+
+      iframe.contentWindow.postMessage(
+        JSON.stringify({
+          event: "command",
+          func: youtubePlaybackRequested ? "playVideo" : "pauseVideo",
+          args: []
+        }),
+        "https://www.youtube.com"
+      )
+
+      if (youtubePlaybackRequested) {
+        iframe.contentWindow.postMessage(
+          JSON.stringify({ event: "command", func: "unMute", args: [] }),
+          "https://www.youtube.com"
+        )
+        iframe.contentWindow.postMessage(
+          JSON.stringify({ event: "command", func: "setVolume", args: [Math.round(ambientVolume * 100)] }),
+          "https://www.youtube.com"
+        )
+      }
+    }, 350)
+
+    return () => window.clearTimeout(timeoutId)
+  }, [youtubeEmbedUrl, youtubePlaybackRequested, ambientVolume])
 
   useEffect(() => {
     if (!isRunning || !bgSoundOn) {
@@ -339,20 +383,13 @@ function Focus() {
 
   const handleRunningToggle = () => {
     const willStart = !isRunning
-    if (willStart && bgSoundOn && getYoutubeEmbedUrl(youtubeUrl)) {
-      addNotification(
-        t("YouTube bağlantısı gizli ses olarak çalınamaz. Doğrudan MP3/AAC bağlantısı girin.", "YouTube links cannot be used as hidden audio. Enter a direct MP3/AAC URL."),
-        "warning",
-        5000
-      )
-      return
-    }
-
-    if (willStart && bgSoundOn && directAudioUrl) {
+    if (willStart && bgSoundOn) {
+      setYoutubePlaybackRequested(Boolean(youtubeEmbedUrl))
       playAmbientSound()
     }
 
     if (!willStart) {
+      setYoutubePlaybackRequested(false)
       stopAmbientSound()
     }
 
@@ -411,6 +448,14 @@ function Focus() {
   }, [endSession])
 
   function stopAmbientSound() {
+    setYoutubePlaybackRequested(false)
+    if (youtubeIframeRef.current?.contentWindow) {
+      youtubeIframeRef.current.contentWindow.postMessage(
+        JSON.stringify({ event: "command", func: "pauseVideo", args: [] }),
+        "https://www.youtube.com"
+      )
+    }
+
     if (!ambientAudioRef.current) return
     ambientAudioRef.current.pause()
     ambientAudioRef.current.currentTime = 0
@@ -455,6 +500,11 @@ function Focus() {
   function playAmbientSound() {
     if (typeof window === "undefined") {
       stopAmbientSound()
+      return
+    }
+
+    if (youtubeEmbedUrl) {
+      setYoutubePlaybackRequested(true)
       return
     }
 
@@ -557,6 +607,24 @@ function Focus() {
         isWorkSession ? "focus-page--work" : "focus-page--break"
       }`}
     >
+      {youtubeEmbedUrl && (
+        <iframe
+          ref={youtubeIframeRef}
+          src={youtubeEmbedUrl}
+          title="Hidden YouTube background player"
+          allow="autoplay; encrypted-media"
+          style={{
+            position: "fixed",
+            width: "1px",
+            height: "1px",
+            left: "-10px",
+            top: "-10px",
+            border: 0,
+            opacity: 0,
+            pointerEvents: "none"
+          }}
+        />
+      )}
       <div className="focus-wave focus-wave--work" aria-hidden="true" />
       <div className={`focus-wave focus-wave--break ${isWorkSession ? "focus-wave--hidden" : ""}`} aria-hidden="true" />
       <div
@@ -840,27 +908,19 @@ function Focus() {
               <h4 className="text-lg font-semibold mb-3">{t("Arka plan sesi", "Background Sound")}</h4>
 
               <div className="mb-4">
-                <span className="text-sm text-zinc-200 mb-2 block">{t("Doğrudan ses dosyası bağlantısı", "Direct audio file URL")}</span>
+                <span className="text-sm text-zinc-200 mb-2 block">{t("YouTube veya doğrudan ses dosyası bağlantısı", "YouTube or direct audio file URL")}</span>
                 <p className="mb-2 text-xs text-zinc-400">
                   {t(
-                    "Gizli arka plan sesi için doğrudan MP3/AAC bağlantısı kullanın. YouTube bağlantıları desteklenmez.",
-                    "Use a direct MP3/AAC URL for hidden background audio. YouTube links are not supported."
+                    "YouTube bağlantısı gizli oynatıcıda çalarken doğrudan MP3/AAC bağlantısı da kullanılabilir.",
+                    "YouTube links play through a hidden player; direct MP3/AAC URLs are also supported."
                   )}
                 </p>
                 <input
                   value={youtubeUrl}
                   onChange={(e) => setYoutubeUrl(e.target.value)}
-                  placeholder="https://example.com/audio.mp3"
+                  placeholder="https://www.youtube.com/watch?v=..."
                   className="w-full mt-2 px-4 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-white outline-none focus:border-blue-400"
                 />
-                {getYoutubeEmbedUrl(youtubeUrl) && (
-                  <p role="alert" className="mt-2 text-sm text-amber-300">
-                    {t(
-                      "YouTube oynatıcısı gizli ses için kullanılamaz. Doğrudan MP3/AAC bağlantısı girin.",
-                      "YouTube players cannot be used for hidden audio. Enter a direct MP3/AAC URL."
-                    )}
-                  </p>
-                )}
 
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                   <button
@@ -871,17 +931,9 @@ function Focus() {
                         addNotification(t("Lütfen bir ses URL'si gir.", "Please enter an audio URL."), "error", 3000)
                         return
                       }
-                      if (getYoutubeEmbedUrl(v)) {
+                      if (!getYoutubeEmbedUrl(v) && !getDirectAudioUrl(v)) {
                         addNotification(
-                          t("YouTube bağlantısı gizli ses olarak çalınamaz. Doğrudan MP3/AAC URL'si girin.", "YouTube links cannot be played as hidden audio. Enter a direct MP3/AAC URL."),
-                          "warning",
-                          5000
-                        )
-                        return
-                      }
-                      if (!getDirectAudioUrl(v)) {
-                        addNotification(
-                          t("Geçerli bir doğrudan MP3/AAC URL'si girin.", "Enter a valid direct MP3/AAC URL."),
+                          t("Geçerli bir YouTube veya doğrudan MP3/AAC URL'si girin.", "Enter a valid YouTube or direct MP3/AAC URL."),
                           "error",
                           4000
                         )
@@ -914,13 +966,13 @@ function Focus() {
                       return
                     }
 
-                    if (getYoutubeEmbedUrl(youtubeUrl)) {
-                      addNotification(t("YouTube gizli oynatma desteklenmiyor. Doğrudan MP3/AAC bağlantısı kullanın.", "Hidden YouTube playback is not supported. Use a direct MP3/AAC URL."), "warning", 5000)
+                    if (youtubeEmbedUrl) {
+                      setYoutubePlaybackRequested(true)
                       return
                     }
 
                     if (!directAudioUrl) {
-                      addNotification(t("Önce doğrudan MP3/AAC URL'si girin.", "Enter a direct MP3/AAC URL first."), "warning", 3000)
+                      addNotification(t("Önce YouTube veya doğrudan MP3/AAC URL'si girin.", "Enter a YouTube or direct MP3/AAC URL first."), "warning", 3000)
                       return
                     }
 
