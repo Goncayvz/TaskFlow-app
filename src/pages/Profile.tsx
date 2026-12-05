@@ -4,7 +4,7 @@ import type { Task, User } from "../data/types"
 import { useBadge } from "../context/BadgeContext"
 import { useUser } from "../context/UserContext"
 import { useLanguage } from "../context/LanguageContext"
-const avatarOptions = [
+const avatarOptions: string[] = [
   "👤",
   "🧑",
   "🧑‍💻",
@@ -21,6 +21,36 @@ const avatarOptions = [
   "🧑‍🎓"
 ]
 
+type EditableProfileField =
+  | "name"
+  | "email"
+  | "phone"
+  | "jobTitle"
+  | "bio"
+
+function isEditableProfileField(field: string): field is EditableProfileField {
+  return field === "name"
+    || field === "email"
+    || field === "phone"
+    || field === "jobTitle"
+    || field === "bio"
+}
+
+function isTask(value: unknown): value is Task {
+  if (typeof value !== "object" || value === null) return false
+
+  const task = value as Record<string, unknown>
+  return typeof task.id === "number"
+    && typeof task.title === "string"
+    && typeof task.description === "string"
+    && (task.status === "In Progress" || task.status === "Completed" || task.status === "Pending")
+    && typeof task.deadline === "string"
+}
+
+function isTaskArray(value: unknown): value is Task[] {
+  return Array.isArray(value) && value.every((task: unknown) => isTask(task))
+}
+
 function Profile() {
   const { user, updateUser } = useUser()
   const { getEarnedBadgesList } = useBadge()
@@ -29,7 +59,15 @@ function Profile() {
   const [formData, setFormData] = useState(user)
 
   const savedTasks = localStorage.getItem("tasks")
-  const tasks:Task[] = savedTasks ? JSON.parse(savedTasks) : []
+  let tasks: Task[] = []
+  if (savedTasks) {
+    try {
+      const parsed: unknown = JSON.parse(savedTasks)
+      if (isTaskArray(parsed)) tasks = parsed
+    } catch {
+      tasks = []
+    }
+  }
   const completedTasks = tasks.filter((task) => task.status === "Completed").length
   const inProgressTasks = tasks.filter((task) => task.status === "In Progress").length
   const badgeCount = getEarnedBadgesList().length
@@ -51,6 +89,7 @@ function Profile() {
 
   function handleChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     const { name, value } = e.target
+    if (!isEditableProfileField(name)) return
     setFormData((prev) => ({ ...prev, [name]: value }))
   }
 

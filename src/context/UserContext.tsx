@@ -8,16 +8,40 @@ const defaultUser: User = {
   bio: "Ben bir görev yöneticisiyim (I am a task manager)", avatar: "🧑",
   birthDate: "2000-01-01", jobTitle: "Product Designer", location: "Istanbul, TR", website: "https://example.com"
 }
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+}
+
+function getStoredUser(): User {
+  try {
+    const savedUser = localStorage.getItem("user")
+    if (!savedUser) return defaultUser
+
+    const parsed: unknown = JSON.parse(savedUser)
+    if (!isRecord(parsed)) return defaultUser
+
+    return {
+      name: typeof parsed.name === "string" ? parsed.name : defaultUser.name,
+      email: typeof parsed.email === "string" ? parsed.email : defaultUser.email,
+      phone: typeof parsed.phone === "string" ? parsed.phone : defaultUser.phone,
+      bio: typeof parsed.bio === "string" ? parsed.bio : defaultUser.bio,
+      avatar: typeof parsed.avatar === "string" ? parsed.avatar : defaultUser.avatar,
+      birthDate: typeof parsed.birthDate === "string" ? parsed.birthDate : defaultUser.birthDate,
+      jobTitle: typeof parsed.jobTitle === "string" ? parsed.jobTitle : defaultUser.jobTitle,
+      location: typeof parsed.location === "string" ? parsed.location : defaultUser.location,
+      website: typeof parsed.website === "string" ? parsed.website : defaultUser.website
+    }
+  } catch {
+    return defaultUser
+  }
+}
+
 type UserContextValue = { user: User; updateUser: (updatedData: Partial<User>) => void }
 const UserContext = createContext<UserContextValue | null>(null)
 
 export function UserProvider({ children }: PropsWithChildren) {
-  const [user, setUser] = useState<User>(() => {
-    const savedUser = localStorage.getItem("user")
-    if (!savedUser) return defaultUser
-    try { return { ...defaultUser, ...JSON.parse(savedUser) as Partial<User> } }
-    catch { return defaultUser }
-  })
+  const [user, setUser] = useState<User>(getStoredUser)
   useEffect(() => { localStorage.setItem("user", JSON.stringify(user)) }, [user])
   function updateUser(updatedData: Partial<User>) { setUser((prev) => ({ ...prev, ...updatedData })) }
   return <UserContext.Provider value={{ user, updateUser }}>{children}</UserContext.Provider>
