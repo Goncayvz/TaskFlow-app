@@ -4,6 +4,8 @@ export interface Task {
     description: string;
     status: "In Progress" | "Completed" | "Pending";
     deadline: string;
+    createdAt?: number;
+    completedAt?: number;
 }
 
 export interface User {

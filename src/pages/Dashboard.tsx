@@ -68,38 +68,46 @@ function Dashboard() {
   });
 
   function handleAddTask() {
-    if (!newTitle.trim()) return;
+  if (!newTitle.trim()) return;
 
-    const newTask = {
-      id: Date.now(),
-      title: newTitle,
-      description: newDesc,
-      status: "In Progress" as const,
-      deadline: t("Yeni", "New")
-    };
+  const now = Date.now();
 
-    setTasks((prev) => [...prev, newTask]);
+  const newTask: Task = {
+    id: now,
+    title: newTitle,
+    description: newDesc,
+    status: "In Progress",
+    deadline: t("Yeni", "New"),
+    createdAt: now
+  };
 
-    setNewTitle("");
-    setNewDesc("");
-  }
+  setTasks((prev) => [...prev, newTask]);
+
+  setNewTitle("");
+  setNewDesc("");
+}
 
   function deleteTask(id: number) {
     setTasks((prev) => prev.filter((task) => task.id !== id));
   }
 
-  function toggleTaskStatus(id: number) {
-    setTasks((prev) =>
-      prev.map((task) =>
-        task.id === id
-          ? {
-              ...task,
-              status: task.status === "Completed" ? "In Progress" : "Completed"
-            }
-          : task
-      )
-    );
-  }
+ function toggleTaskStatus(id: number) {
+  setTasks((prev) =>
+    prev.map((task) => {
+      if (task.id !== id) return task;
+
+      const newStatus =
+        task.status === "Completed" ? "In Progress" : "Completed";
+
+      return {
+        ...task,
+        status: newStatus,
+        completedAt:
+          newStatus === "Completed" ? Date.now() : undefined
+      };
+    })
+  );
+}
 
   function openEditModal(task: Task) {
     setSelectedTask(task);

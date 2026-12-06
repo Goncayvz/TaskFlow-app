@@ -15,6 +15,13 @@ import {
   CartesianGrid
 } from "recharts"
 
+ const COLORS = ["#22c55e", "#3b82f6"]
+
+  const getCompletionColor = (rate:number) => {
+    if (rate >= 80) return "text-green-500"
+    if (rate >= 50) return "text-yellow-500"
+    return "text-red-500"
+  }
 function Analytics() {
   const { getEarnedBadgesList } = useBadge()
   const { t } = useLanguage()
@@ -52,38 +59,32 @@ function Analytics() {
   }, [getEarnedBadgesList])
 
   //REAL CHART DATA 
-  const chartData = [
-    { name: t("Tamamlandı", "Completed"), value: stats.completedTasks },
-    { name: t("Devam ediyor", "In Progress"), value: stats.inProgressTasks }
-  ]
-
-  const COLORS = ["#22c55e", "#3b82f6"]
-
-  const getCompletionColor = (rate:number) => {
-    if (rate >= 80) return "text-green-500"
-    if (rate >= 50) return "text-yellow-500"
-    return "text-red-500"
-  }
+const chartData = useMemo(() => [
+  { name: t("Tamamlandı", "Completed"), value: stats.completedTasks },
+  { name: t("Devam ediyor", "In Progress"), value: stats.inProgressTasks }
+], [t, stats.completedTasks, stats.inProgressTasks])
 const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const
-
 type DayName = (typeof days)[number]
+const taskByDay = useMemo(() => {
+  const result: Record<DayName, number> = {
+    Sun: 0,
+    Mon: 0,
+    Tue: 0,
+    Wed: 0,
+    Thu: 0,
+    Fri: 0,
+    Sat: 0
+  }
 
-const taskByDay: Record<DayName, number> = {
-  Sun: 0,
-  Mon: 0,
-  Tue: 0,
-  Wed: 0,
-  Thu: 0,
-  Fri: 0,
-  Sat: 0
-}
-// task.id üzerinden fake tarih üretim
-stats.tasks.forEach((task) => {
-  const dayIndex = new Date(task.id).getDay()
-  const dayName = days[dayIndex]
-  taskByDay[dayName]++
-})
-const dayLabels: Record<DayName, string> = {
+  stats.tasks.forEach((task) => {
+    const dayIndex = new Date(task.id).getDay()
+    const dayName = days[dayIndex]
+    result[dayName]++
+  })
+
+  return result
+}, [stats.tasks])
+const dayLabels = useMemo<Record<DayName, string>>(() => ({
   Sun: t("Paz", "Sun"),
   Mon: t("Pzt", "Mon"),
   Tue: t("Sal", "Tue"),
@@ -91,11 +92,13 @@ const dayLabels: Record<DayName, string> = {
   Thu: t("Per", "Thu"),
   Fri: t("Cum", "Fri"),
   Sat: t("Cmt", "Sat")
-}
-const lineData = days.map(day => ({
-  name: dayLabels[day],
-  tasks: taskByDay[day]
-}))
+}), [t])
+const lineData = useMemo(() => {
+  return days.map((day) => ({
+    name: dayLabels[day],
+    tasks: taskByDay[day]
+  }))
+}, [taskByDay, dayLabels])
   return (
     <div className="px-4 py-6 text-white sm:p-8">
       <h1 className="mb-8 text-2xl font-bold sm:text-3xl">{t("Analiz Paneli", "Analytics")}</h1>
