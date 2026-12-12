@@ -1,9 +1,17 @@
+export interface Subtask {
+  id: number;
+  title: string;
+  completed: boolean;
+}
+
 export interface Task {
     id: number;
     title: string;
     description: string;
     status: "In Progress" | "Completed" | "Pending";
-    deadline: string;
+    deadline: string | null;
+    deadlineDate?: string | null;
+    subtasks?: Subtask[];
     createdAt?: number;
     completedAt?: number;
 }

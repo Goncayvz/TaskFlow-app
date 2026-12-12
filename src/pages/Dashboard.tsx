@@ -14,34 +14,40 @@ function Dashboard() {
   const [tasks, setTasks] = useState<Task[]>(() => {
     const savedTasks = localStorage.getItem("tasks");
 
+
     return savedTasks
       ? JSON.parse(savedTasks)
       : [
-          {
-            id: 1,
-            title: t("UI Tasarım Sistemi", "UI Design System"),
-            description: t("Yeniden kullanılabilir arayüz bileşenleri oluştur", "Create reusable UI components"),
-            status: "In Progress",
-            deadline: t("2 gün kaldı", "2 days left")
-          },
-          {
-            id: 2,
-            title: t("Kimlik Doğrulama Sayfası", "Authentication Page"),
-            description: t("Giriş ve kayıt ekranlarını oluştur", "Build login and register screens"),
-            status: "Completed",
-            deadline: t("Tamamlandı", "Done")
-          }
-        ];
+        {
+          id: 1,
+          title: t("UI Tasarım Sistemi", "UI Design System"),
+          description: t("Yeniden kullanılabilir arayüz bileşenleri oluştur", "Create reusable UI components"),
+          status: "In Progress",
+          deadline: t("2 gün kaldı", "2 days left")
+        },
+        {
+          id: 2,
+          title: t("Kimlik Doğrulama Sayfası", "Authentication Page"),
+          description: t("Giriş ve kayıt ekranlarını oluştur", "Build login and register screens"),
+          status: "Completed",
+          deadline: t("Tamamlandı", "Done")
+        }
+      ];
   });
+  //Subtask management states
+  const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
+  const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
 
   const [newTitle, setNewTitle] = useState("");
   const [newDesc, setNewDesc] = useState("");
+  const [newDeadlineDate, setNewDeadlineDate] = useState("");
   const [filter, setFilter] = useState("all");
 
   const [isEditing, setIsEditing] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDesc, setEditDesc] = useState("");
+  const [editDeadlineDate, setEditDeadlineDate] = useState("");
 
   useEffect(() => {
     localStorage.setItem("tasks", JSON.stringify(tasks));
@@ -68,51 +74,108 @@ function Dashboard() {
   });
 
   function handleAddTask() {
-  if (!newTitle.trim()) return;
+    if (!newTitle.trim()) return;
 
-  const now = Date.now();
+    const now = Date.now();
 
-  const newTask: Task = {
-    id: now,
-    title: newTitle,
-    description: newDesc,
-    status: "In Progress",
-    deadline: t("Yeni", "New"),
-    createdAt: now
-  };
+    const newTask: Task = {
+      id: now,
+      title: newTitle,
+      description: newDesc,
+      status: "In Progress",
+      deadline: t("Yeni", "New"),
+      createdAt: now,
+      deadlineDate: newDeadlineDate || null,
 
-  setTasks((prev) => [...prev, newTask]);
+    };
 
-  setNewTitle("");
-  setNewDesc("");
-}
+    setTasks((prev) => [...prev, newTask]);
+
+    setNewTitle("");
+    setNewDesc("");
+    setNewDeadlineDate("");
+  }
+  function addSubtask() {
+    if (!newSubtaskTitle.trim() || selectedTaskId === null) return;
+
+    const newSubtask = {
+      id: Date.now(),
+      title: newSubtaskTitle.trim(),
+      completed: false
+    };
+
+    setTasks((prev) =>
+      prev.map((task) =>
+        task.id === selectedTaskId
+          ? {
+            ...task,
+            subtasks: [...(task.subtasks ?? []), newSubtask]
+          }
+          : task
+      )
+    );
+
+    setNewSubtaskTitle("");
+    setSelectedTaskId(null);
+  }
+  function toggleSubtask(taskId: number, subtaskId: number) {
+    setTasks((prev) =>
+      prev.map((task) =>
+        task.id === taskId
+          ? {
+            ...task,
+            subtasks: (task.subtasks ?? []).map((subtask) =>
+              subtask.id === subtaskId
+                ? { ...subtask, completed: !subtask.completed }
+                : subtask
+            )
+          }
+          : task
+      )
+    );
+  }
+  function deleteSubtask(taskId: number, subtaskId: number) {
+    setTasks((prev) =>
+      prev.map((task) =>
+        task.id === taskId
+          ? {
+            ...task,
+            subtasks: (task.subtasks ?? []).filter(
+              (subtask) => subtask.id !== subtaskId
+            )
+          }
+          : task
+      )
+    );
+  }
 
   function deleteTask(id: number) {
     setTasks((prev) => prev.filter((task) => task.id !== id));
   }
 
- function toggleTaskStatus(id: number) {
-  setTasks((prev) =>
-    prev.map((task) => {
-      if (task.id !== id) return task;
+  function toggleTaskStatus(id: number) {
+    setTasks((prev) =>
+      prev.map((task) => {
+        if (task.id !== id) return task;
 
-      const newStatus =
-        task.status === "Completed" ? "In Progress" : "Completed";
+        const newStatus =
+          task.status === "Completed" ? "In Progress" : "Completed";
 
-      return {
-        ...task,
-        status: newStatus,
-        completedAt:
-          newStatus === "Completed" ? Date.now() : undefined
-      };
-    })
-  );
-}
+        return {
+          ...task,
+          status: newStatus,
+          completedAt:
+            newStatus === "Completed" ? Date.now() : undefined
+        };
+      })
+    );
+  }
 
   function openEditModal(task: Task) {
     setSelectedTask(task);
     setEditTitle(task.title);
     setEditDesc(task.description);
+    setEditDeadlineDate(task.deadlineDate ?? "");
     setIsEditing(true);
   }
 
@@ -122,10 +185,11 @@ function Dashboard() {
       prev.map((task) =>
         task.id === selectedTask.id
           ? {
-              ...task,
-              title: editTitle,
-              description: editDesc
-            }
+            ...task,
+            title: editTitle,
+            description: editDesc,
+            deadlineDate: editDeadlineDate || null
+          }
           : task
       )
     );
@@ -162,11 +226,57 @@ function Dashboard() {
               className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white"
             />
 
+            <input
+              type="date"
+              value={newDeadlineDate}
+              onChange={(e) => setNewDeadlineDate(e.target.value)}
+              className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white"
+            />
+
             <button
               onClick={handleAddTask}
               className="min-h-10 w-full rounded-lg bg-blue-500 px-6 py-2 sm:w-auto"
             >
               {t("Görev ekle", "Add Task")}
+            </button>
+          </div>
+        </div>
+
+        <div className="mb-8 glass-card rounded-3xl border border-white/10 p-5 sm:p-6">
+          <h3 className="mb-4 text-xl font-semibold">{t("Alt görev ekle", "Add Subtask")}</h3>
+
+          <div className="flex flex-col gap-4 sm:flex-row">
+            <select
+              value={selectedTaskId ?? ""}
+              onChange={(event) =>
+                setSelectedTaskId(event.target.value ? Number(event.target.value) : null)
+              }
+              aria-label={t("Ana görev seçin", "Select a parent task")}
+              className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white"
+            >
+              <option value="">{t("Ana görev seçin", "Select a parent task")}</option>
+              {tasks.map((task) => (
+                <option key={task.id} value={task.id}>
+                  {task.title}
+                </option>
+              ))}
+            </select>
+
+            <input
+              type="text"
+              value={newSubtaskTitle}
+              onChange={(event) => setNewSubtaskTitle(event.target.value)}
+              placeholder={t("Alt görev başlığı", "Subtask title")}
+              className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white"
+            />
+
+            <button
+              type="button"
+              onClick={addSubtask}
+              disabled={selectedTaskId === null || !newSubtaskTitle.trim()}
+              className="min-h-10 w-full rounded-lg bg-blue-500 px-6 py-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            >
+              {t("Alt görev ekle", "Add Subtask")}
             </button>
           </div>
         </div>
@@ -188,9 +298,8 @@ function Dashboard() {
             </button>
             <button
               onClick={() => setFilter("in progress")}
-              className={`px-4 py-2 rounded-lg ${
-                filter === "in progress" ? "bg-blue-500" : "bg-zinc-700"
-              }`}
+              className={`px-4 py-2 rounded-lg ${filter === "in progress" ? "bg-blue-500" : "bg-zinc-700"
+                }`}
             >
               {t("Devam ediyor", "In Progress")}
             </button>
@@ -205,9 +314,13 @@ function Dashboard() {
               description={task.description}
               status={task.status}
               deadline={task.deadline}
+              deadlineDate={task.deadlineDate}
+              subtasks={task.subtasks}
               onDelete={() => deleteTask(task.id)}
               onToggle={() => toggleTaskStatus(task.id)}
               onEdit={() => openEditModal(task)}
+              onToggleSubtask={(subtaskId) => toggleSubtask(task.id, subtaskId)}
+              onDeleteSubtask={(subtaskId) => deleteSubtask(task.id, subtaskId)}
             />
           ))}
         </div>
@@ -227,6 +340,13 @@ function Dashboard() {
                 className="mb-3 w-full rounded-lg border border-zinc-700 bg-zinc-800 p-3"
                 value={editDesc}
                 onChange={(e) => setEditDesc(e.target.value)}
+              />
+
+              <input
+                type="date"
+                className="mb-3 w-full rounded-lg border border-zinc-700 bg-zinc-800 p-3"
+                value={editDeadlineDate}
+                onChange={(e) => setEditDeadlineDate(e.target.value)}
               />
 
               <div className="flex flex-col gap-2 sm:flex-row">
@@ -253,7 +373,3 @@ function Dashboard() {
 }
 
 export default Dashboard;
-
-
-
-

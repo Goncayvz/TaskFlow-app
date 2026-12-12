@@ -70,6 +70,38 @@ function Tasks() {
     )
   }
 
+  function toggleSubtask(taskId: number, subtaskId: number) {
+    setTasks((prev) =>
+      prev.map((task) =>
+        task.id === taskId
+          ? {
+              ...task,
+              subtasks: (task.subtasks ?? []).map((subtask) =>
+                subtask.id === subtaskId
+                  ? { ...subtask, completed: !subtask.completed }
+                  : subtask
+              )
+            }
+          : task
+      )
+    )
+  }
+
+  function deleteSubtask(taskId: number, subtaskId: number) {
+    setTasks((prev) =>
+      prev.map((task) =>
+        task.id === taskId
+          ? {
+              ...task,
+              subtasks: (task.subtasks ?? []).filter(
+                (subtask) => subtask.id !== subtaskId
+              )
+            }
+          : task
+      )
+    )
+  }
+
   function openEditModal(task:Task) {
     setSelectedTask(task)
     setEditTitle(task.title)
@@ -106,9 +138,13 @@ function Tasks() {
             description={task.description}
             status={task.status}
             deadline={task.deadline}
+            deadlineDate={task.deadlineDate}
+            subtasks={task.subtasks}
             onDelete={() => deleteTask(task.id)}
             onToggle={() => toggleStatus(task.id)}
             onEdit={() => openEditModal(task)}
+            onToggleSubtask={(subtaskId) => toggleSubtask(task.id, subtaskId)}
+            onDeleteSubtask={(subtaskId) => deleteSubtask(task.id, subtaskId)}
           />
         ))}
       </div>
