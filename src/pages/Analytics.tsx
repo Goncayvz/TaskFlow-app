@@ -1,4 +1,5 @@
-﻿import { useMemo } from "react"
+﻿
+import { useMemo } from "react"
 import { useBadge } from "../context/BadgeContext"
 import { useLanguage } from "../context/LanguageContext"
 
@@ -15,41 +16,108 @@ import {
   CartesianGrid
 } from "recharts"
 
- const COLORS = ["#22c55e", "#3b82f6"]
+import type { Task } from "../data/types"
 
-  const getCompletionColor = (rate:number) => {
-    if (rate >= 80) return "text-green-500"
-    if (rate >= 50) return "text-yellow-500"
-    return "text-red-500"
+// CHART COLORS
+const COLORS = ["#22c55e", "#3b82f6", "#f59e0b"]
+
+// TASK STATUS
+const VALID_STATUSES = ["In Progress", "Completed", "Pending"]
+
+// SAFE LOCAL STORAGE
+const getStoredTasks = (): Task[] => {
+  try {
+    const savedTasks = localStorage.getItem("tasks")
+
+    if (!savedTasks) return []
+
+    const parsed: unknown = JSON.parse(savedTasks)
+
+    if (!Array.isArray(parsed)) return []
+
+    return parsed.filter((item): item is Task => {
+      if (typeof item !== "object" || item === null) {
+        return false
+      }
+
+      const task = item as Record<string, unknown>
+
+      return (
+        typeof task.id === "number" &&
+        typeof task.title === "string" &&
+        typeof task.description === "string" &&
+        typeof task.status === "string" &&
+        VALID_STATUSES.includes(task.status) &&
+        typeof task.deadline === "string" &&
+        (task.createdAt === undefined ||
+          typeof task.createdAt === "number") &&
+        (task.completedAt === undefined ||
+          typeof task.completedAt === "number")
+      )
+    })
+  } catch {
+    return []
   }
+}
+
+// COMPLETION COLOR
+const getCompletionColor = (rate: number) => {
+  if (rate >= 80) return "text-green-500"
+  if (rate >= 50) return "text-yellow-500"
+  return "text-red-500"
+}
+
 function Analytics() {
   const { getEarnedBadgesList } = useBadge()
   const { t } = useLanguage()
 
+  // MAIN STATISTICS
   const stats = useMemo(() => {
-    const savedTasks = localStorage.getItem("tasks")
-    const tasks: import("../data/types").Task[] = savedTasks ? JSON.parse(savedTasks) : []
+    const tasks = getStoredTasks()
     const badges = getEarnedBadgesList()
 
     const today = new Date().toDateString()
 
-    const completedCount = tasks.filter((t) => t.status === "Completed").length
-    const inProgressCount = tasks.filter((t) => t.status === "In Progress").length
+    const completedCount = tasks.filter(
+      (task) => task.status === "Completed"
+    ).length
+
+    const inProgressCount = tasks.filter(
+      (task) => task.status === "In Progress"
+    ).length
+
+    const pendingCount = tasks.filter(
+      (task) => task.status === "Pending"
+    ).length
 
     const completionRate =
-      tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0
+      tasks.length > 0
+        ? Math.round((completedCount / tasks.length) * 100)
+        : 0
 
-    const createdTodayCount = tasks.filter((t) => {
-      const taskDate = new Date(t.id).toDateString()
-      return taskDate === today
+    // TASKS CREATED TODAY
+    const createdTodayCount = tasks.filter((task) => {
+      if (!task.createdAt) return false
+
+      return (
+        new Date(task.createdAt).toDateString() === today
+      )
     }).length
 
-    const completedTodayCount = tasks.filter((t) => t.status === "Completed").length
+    // TASKS COMPLETED TODAY
+    const completedTodayCount = tasks.filter((task) => {
+      if (!task.completedAt) return false
+
+      return (
+        new Date(task.completedAt).toDateString() === today
+      )
+    }).length
 
     return {
       totalTasks: tasks.length,
       completedTasks: completedCount,
       inProgressTasks: inProgressCount,
+      pendingTasks: pendingCount,
       completionRate,
       badges: badges.length,
       createdToday: createdTodayCount,
@@ -58,172 +126,364 @@ function Analytics() {
     }
   }, [getEarnedBadgesList])
 
-  //REAL CHART DATA 
-const chartData = useMemo(() => [
-  { name: t("Tamamlandı", "Completed"), value: stats.completedTasks },
-  { name: t("Devam ediyor", "In Progress"), value: stats.inProgressTasks }
-], [t, stats.completedTasks, stats.inProgressTasks])
-const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const
-type DayName = (typeof days)[number]
-const taskByDay = useMemo(() => {
-  const result: Record<DayName, number> = {
-    Sun: 0,
-    Mon: 0,
-    Tue: 0,
-    Wed: 0,
-    Thu: 0,
-    Fri: 0,
-    Sat: 0
-  }
+  // PIE CHART DATA
+  const chartData = useMemo(
+    () => [
+      {
+        name: t("Tamamlandı", "Completed"),
+        value: stats.completedTasks
+      },
+      {
+        name: t("Devam ediyor", "In Progress"),
+        value: stats.inProgressTasks
+      },
+      {
+        name: t("Bekliyor", "Pending"),
+        value: stats.pendingTasks
+      }
+    ],
+    [
+      t,
+      stats.completedTasks,
+      stats.inProgressTasks,
+      stats.pendingTasks
+    ]
+  )
 
-  stats.tasks.forEach((task) => {
-    const dayIndex = new Date(task.id).getDay()
-    const dayName = days[dayIndex]
-    result[dayName]++
-  })
+  // LAST 7 DAYS ACTIVITY
+  const lineData = useMemo(() => {
+    const today = new Date()
+    const lastSevenDays = []
 
-  return result
-}, [stats.tasks])
-const dayLabels = useMemo<Record<DayName, string>>(() => ({
-  Sun: t("Paz", "Sun"),
-  Mon: t("Pzt", "Mon"),
-  Tue: t("Sal", "Tue"),
-  Wed: t("Çar", "Wed"),
-  Thu: t("Per", "Thu"),
-  Fri: t("Cum", "Fri"),
-  Sat: t("Cmt", "Sat")
-}), [t])
-const lineData = useMemo(() => {
-  return days.map((day) => ({
-    name: dayLabels[day],
-    tasks: taskByDay[day]
-  }))
-}, [taskByDay, dayLabels])
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date(today)
+      date.setDate(today.getDate() - i)
+
+      const dateKey = date.toDateString()
+
+      const created = stats.tasks.filter((task) =>
+        task.createdAt &&
+        new Date(task.createdAt).toDateString() === dateKey
+      ).length
+
+      const completed = stats.tasks.filter((task) =>
+        task.completedAt &&
+        new Date(task.completedAt).toDateString() === dateKey
+      ).length
+
+      lastSevenDays.push({
+        name: date.toLocaleDateString(
+          t("tr-TR", "en-US"),
+          {
+            day: "numeric",
+            month: "short"
+          }
+        ),
+        created,
+        completed
+      })
+    }
+
+    return lastSevenDays
+  }, [stats.tasks, t])
+
   return (
     <div className="px-4 py-6 text-white sm:p-8">
-      <h1 className="mb-8 text-2xl font-bold sm:text-3xl">{t("Analiz Paneli", "Analytics")}</h1>
 
-      {/* STATS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div className="glass-card bg-gradient-to-br from-blue-900 to-blue-800 p-6 rounded-3xl border border-white/10">
-          <h2 className="text-zinc-300 text-sm mb-2">{t("Toplam görev", "Total Tasks")}</h2>
-          <p className="text-3xl font-bold sm:text-4xl">{stats.totalTasks}</p>
+      {/* PAGE TITLE */}
+      <h1 className="mb-8 text-2xl font-bold sm:text-3xl">
+        {t("Analiz Paneli", "Analytics")}
+      </h1>
+
+      {/* MAIN STATISTICS */}
+      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+        {/* TOTAL TASKS */}
+        <div className="glass-card rounded-3xl border border-white/10 bg-gradient-to-br from-blue-900 to-blue-800 p-6">
+          <h2 className="mb-2 text-sm text-zinc-300">
+            {t("Toplam görev", "Total Tasks")}
+          </h2>
+
+          <p className="text-3xl font-bold sm:text-4xl">
+            {stats.totalTasks}
+          </p>
         </div>
 
-        <div className="glass-card bg-gradient-to-br from-green-900 to-green-800 p-6 rounded-3xl border border-white/10">
-          <h2 className="text-zinc-300 text-sm mb-2">{t("Tamamlanan", "Completed")}</h2>
-          <p className="text-3xl font-bold sm:text-4xl">{stats.completedTasks}</p>
+        {/* COMPLETED TASKS */}
+        <div className="glass-card rounded-3xl border border-white/10 bg-gradient-to-br from-green-900 to-green-800 p-6">
+          <h2 className="mb-2 text-sm text-zinc-300">
+            {t("Tamamlanan", "Completed")}
+          </h2>
+
+          <p className="text-3xl font-bold sm:text-4xl">
+            {stats.completedTasks}
+          </p>
         </div>
 
-        <div className="glass-card bg-gradient-to-br from-purple-900 to-purple-800 p-6 rounded-3xl border border-white/10">
-          <h2 className="text-zinc-300 text-sm mb-2">{t("Devam ediyor", "In Progress")}</h2>
-          <p className="text-3xl font-bold sm:text-4xl">{stats.inProgressTasks}</p>
+        {/* IN PROGRESS TASKS */}
+        <div className="glass-card rounded-3xl border border-white/10 bg-gradient-to-br from-purple-900 to-purple-800 p-6">
+          <h2 className="mb-2 text-sm text-zinc-300">
+            {t("Devam ediyor", "In Progress")}
+          </h2>
+
+          <p className="text-3xl font-bold sm:text-4xl">
+            {stats.inProgressTasks}
+          </p>
         </div>
 
-        <div className={`glass-card p-6 rounded-3xl border border-white/10 bg-gradient-to-br from-yellow-900 to-yellow-800`}>
-          <h2 className="text-zinc-300 text-sm mb-2">{t("Başarı oranı", "Completion Rate")}</h2>
-          <p className={`text-3xl font-bold sm:text-4xl ${getCompletionColor(stats.completionRate)}`}>
+        {/* COMPLETION RATE */}
+        <div className="glass-card rounded-3xl border border-white/10 bg-gradient-to-br from-yellow-900 to-yellow-800 p-6">
+          <h2 className="mb-2 text-sm text-zinc-300">
+            {t("Başarı oranı", "Completion Rate")}
+          </h2>
+
+          <p
+            className={`text-3xl font-bold sm:text-4xl ${getCompletionColor(
+              stats.completionRate
+            )}`}
+          >
             {stats.completionRate}%
           </p>
         </div>
       </div>
 
-      {/* PROGRESS BAR */}
-      <div className="glass-card p-6 rounded-3xl border border-white/10 mb-8">
-        <h3 className="text-lg font-semibold mb-4">{t("Genel ilerleme", "Overall Progress")}</h3>
+      {/* TODAY'S STATISTICS */}
+      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
 
-        <div className="w-full bg-zinc-800 rounded-full h-6 overflow-hidden">
+        {/* CREATED TODAY */}
+        <div className="glass-card rounded-3xl border border-white/10 bg-gradient-to-br from-cyan-900 to-cyan-800 p-6">
+          <h2 className="mb-2 text-sm text-zinc-300">
+            {t("Bugün oluşturulan görevler", "Tasks Created Today")}
+          </h2>
+
+          <p className="text-3xl font-bold text-cyan-400 sm:text-4xl">
+            {stats.createdToday}
+          </p>
+        </div>
+
+        {/* COMPLETED TODAY */}
+        <div className="glass-card rounded-3xl border border-white/10 bg-gradient-to-br from-emerald-900 to-emerald-800 p-6">
+          <h2 className="mb-2 text-sm text-zinc-300">
+            {t("Bugün tamamlanan görevler", "Tasks Completed Today")}
+          </h2>
+
+          <p className="text-3xl font-bold text-green-400 sm:text-4xl">
+            {stats.completedToday}
+          </p>
+        </div>
+      </div>
+
+      {/* OVERALL PROGRESS */}
+      <div className="glass-card mb-8 rounded-3xl border border-white/10 p-6">
+
+        <h3 className="mb-4 text-lg font-semibold">
+          {t("Genel ilerleme", "Overall Progress")}
+        </h3>
+
+        <div className="h-6 w-full overflow-hidden rounded-full bg-zinc-800">
           <div
-            className="bg-gradient-to-r from-green-500 to-green-400 h-full transition-all duration-500"
-            style={{ width: `${stats.completionRate}%` }}
+            className="h-full bg-gradient-to-r from-green-500 to-green-400 transition-all duration-500"
+            style={{
+              width: `${stats.completionRate}%`
+            }}
           ></div>
         </div>
 
-        <p className="text-zinc-400 text-sm mt-3">
-          {t(`${stats.completedTasks} / ${stats.totalTasks} görev tamamlandı`, `${stats.completedTasks} / ${stats.totalTasks} tasks completed`)}
+        <p className="mt-3 text-sm text-zinc-400">
+          {t(
+            `${stats.completedTasks} / ${stats.totalTasks} görev tamamlandı`,
+            `${stats.completedTasks} / ${stats.totalTasks} tasks completed`
+          )}
         </p>
       </div>
 
-      {/* PIE CHART (EKLENDİ) */}
+      {/* PIE CHART */}
       <div className="glass-card mb-8 rounded-3xl border border-white/10 p-5 sm:p-6">
-        <h3 className="text-lg font-semibold mb-4">{t("Görev dağılımı", "Task Distribution")}</h3>
 
-        <div className="h-64 min-w-0 sm:h-72">
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie
-              data={chartData}
-              dataKey="value"
-              nameKey="name"
-              outerRadius="70%"
-              label
-            >
-              {chartData.map((_, index) => (
-                <Cell key={index} fill={COLORS[index]} />
-              ))}
-            </Pie>
-            <Tooltip />
-          </PieChart>
-        </ResponsiveContainer>
-        </div>
-      </div>
-      {/* LINE CHART (EKLENDİ) */}
-      <div className="glass-card mb-8 rounded-3xl border border-white/10 p-5 sm:p-6">
-        <h3 className="text-lg font-semibold mb-4">
-          {t("Haftalık görev etkinliği", "Weekly Task Activity")}
+        <h3 className="mb-4 text-lg font-semibold">
+          {t("Görev dağılımı", "Task Distribution")}
         </h3>
+
         <div className="h-64 min-w-0 sm:h-72">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={lineData} margin={{ left: -20, right: 12 }}>
-            <CartesianGrid strokeDasharray="3 3"/>
-            <XAxis dataKey="name"/>
-            <YAxis allowDecimals={false}/>
-            <Tooltip/>
-            <Line
-            type="monotone"
-            dataKey="tasks"
-            stroke="#3b82f6"
-            strokeWidth={3}
-            />   
-          </LineChart>
-        </ResponsiveContainer>
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={chartData}
+                dataKey="value"
+                nameKey="name"
+                outerRadius="70%"
+                label
+              >
+                {chartData.map((_, index) => (
+                  <Cell
+                    key={index}
+                    fill={COLORS[index]}
+                  />
+                ))}
+              </Pie>
+
+              <Tooltip />
+            </PieChart>
+          </ResponsiveContainer>
         </div>
       </div>
-      {/* SUMMARY */}
-      <div className="glass-card p-6 rounded-3xl border border-white/10">
-        <h3 className="text-lg font-semibold mb-4">📊 {t("Özet", "Summary")}</h3>
 
-        <div className="space-y-2 text-zinc-300">
+      {/* WEEKLY LINE CHART */}
+      <div className="glass-card mb-8 rounded-3xl border border-white/10 p-5 sm:p-6">
+
+        <h3 className="mb-4 text-lg font-semibold">
+          {t(
+            "Haftalık görev etkinliği",
+            "Weekly Task Activity"
+          )}
+        </h3>
+
+        <div className="h-64 min-w-0 sm:h-72">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart
+              data={lineData}
+              margin={{
+                left: -20,
+                right: 12
+              }}
+            >
+              <CartesianGrid strokeDasharray="3 3" />
+
+              <XAxis dataKey="name" />
+
+              <YAxis allowDecimals={false} />
+
+              <Tooltip />
+
+              {/* CREATED TASKS */}
+              <Line
+                type="monotone"
+                dataKey="created"
+                name={t(
+                  "Oluşturulan görevler",
+                  "Created Tasks"
+                )}
+                stroke="#3b82f6"
+                strokeWidth={3}
+              />
+
+              {/* COMPLETED TASKS */}
+              <Line
+                type="monotone"
+                dataKey="completed"
+                name={t(
+                  "Tamamlanan görevler",
+                  "Completed Tasks"
+                )}
+                stroke="#22c55e"
+                strokeWidth={3}
+              />
+
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* SUMMARY */}
+      <div className="glass-card rounded-3xl border border-white/10 p-6">
+
+        <h3 className="mb-4 text-lg font-semibold">
+          📊 {t("Özet", "Summary")}
+        </h3>
+
+        <div className="space-y-3 text-zinc-300">
+
+          {/* COMPLETION RATE */}
           <p>
             • {t("Görevlerin", "Your tasks are")}{" "}
-            <span className={`font-bold ${getCompletionColor(stats.completionRate)}`}>
+
+            <span
+              className={`font-bold ${getCompletionColor(
+                stats.completionRate
+              )}`}
+            >
               {stats.completionRate}%
             </span>{" "}
+
             {t("tamamlandı.", "completed.")}
           </p>
 
+          {/* PENDING TASKS */}
           <p>
-            • {t("Bekleyen görev sayısı:", "Tasks still pending:")}{" "}
-            <span className="font-bold text-blue-400">
-              {stats.totalTasks - stats.completedTasks}
+            • {t(
+              "Bekleyen görev sayısı:",
+              "Tasks still pending:"
+            )}{" "}
+
+            <span className="font-bold text-yellow-400">
+              {stats.pendingTasks}
+            </span>
+          </p>
+
+          {/* IN PROGRESS TASKS */}
+          <p>
+            • {t(
+              "Devam eden görev sayısı:",
+              "Tasks in progress:"
+            )}{" "}
+
+            <span className="font-bold text-purple-400">
+              {stats.inProgressTasks}
+            </span>
+          </p>
+
+          {/* BADGES */}
+          <p>
+            •{" "}
+
+            <span className="font-bold text-yellow-400">
+              {stats.badges}
+            </span>{" "}
+
+            {t("rozet kazandınız.", "badges earned.")} 🏆
+          </p>
+
+          {/* TODAY'S ACTIVITY */}
+          <p>
+            • {t(
+              "Bugün oluşturulan görev:",
+              "Tasks created today:"
+            )}{" "}
+
+            <span className="font-bold text-cyan-400">
+              {stats.createdToday}
             </span>
           </p>
 
           <p>
-            • <span className="font-bold text-yellow-400">{stats.badges}</span>{" "}
-            {t("rozet kazandınız.", "badges earned.")} 🏆
+            • {t(
+              "Bugün tamamlanan görev:",
+              "Tasks completed today:"
+            )}{" "}
+
+            <span className="font-bold text-green-400">
+              {stats.completedToday}
+            </span>
           </p>
 
-          {stats.completionRate === 100 && stats.totalTasks > 0 && (
-            <p className="text-green-400 font-bold">
-              ✨ {t("Tebrikler! Tüm görevleri tamamladınız!", "Congratulations! You completed all tasks!")}
-            </p>
-          )}
+          {/* ALL TASKS COMPLETED */}
+          {stats.completionRate === 100 &&
+            stats.totalTasks > 0 && (
+              <p className="font-bold text-green-400">
+                ✨{" "}
+
+                {t(
+                  "Tebrikler! Tüm görevleri tamamladınız!",
+                  "Congratulations! You completed all tasks!"
+                )}
+              </p>
+            )}
+
         </div>
       </div>
+
     </div>
   )
 }
 
 export default Analytics
-
