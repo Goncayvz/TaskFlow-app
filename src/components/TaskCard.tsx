@@ -1,14 +1,40 @@
 ﻿
 import type { Task } from "../data/types";
 import { useLanguage } from "../context/LanguageContext";
+import "../styles/task-card.css";
 
 type TaskCardProps = Omit<Task, "id"> & {
     onDelete: () => void;
-    onToggle: () => void;
+    onStatusChange: (status: Task["status"]) => void;
     onEdit: () => void;
     onToggleSubtask?: (subtaskId: number) => void;
     onDeleteSubtask?: (subtaskId: number) => void;
 };
+
+const cardColorClasses = {
+    default: "task-card--color-default",
+    yellow: "task-card--color-yellow",
+    pink: "task-card--color-pink",
+    blue: "task-card--color-blue",
+    green: "task-card--color-green",
+    lavender: "task-card--color-lavender"
+} satisfies Record<NonNullable<Task["cardColor"]>, string>;
+
+const cardViewClasses = {
+    plain: "task-card--view-plain",
+    lined: "task-card--view-lined",
+    grid: "task-card--view-grid"
+} satisfies Record<NonNullable<Task["cardView"]>, string>;
+
+const priorityClasses = {
+    low: "task-card__priority--low",
+    medium: "task-card__priority--medium",
+    high: "task-card__priority--high"
+} satisfies Record<NonNullable<Task["priority"]>, string>;
+
+function isTaskStatus(value: string): value is Task["status"] {
+    return value === "Pending" || value === "In Progress" || value === "Completed";
+}
 
 function getDeadlineInfo(deadlineDate: string | null | undefined) {
     if (!deadlineDate) return null;
@@ -51,8 +77,12 @@ function TaskCard({
     deadline,
     deadlineDate,
     subtasks,
+    priority = "medium",
+    cardColor = "default",
+    cardView = "plain",
+    isPinned = false,
     onDelete,
-    onToggle,
+    onStatusChange,
     onEdit,
     onToggleSubtask,
     onDeleteSubtask
@@ -69,64 +99,97 @@ function TaskCard({
             ? Math.round((completedSubtasks / totalSubtasks) * 100)
             : 0;
 
-    const localizedStatus =
-        status === "Completed"
-            ? t("Tamamlandı", "Completed")
-            : status === "In Progress"
-                ? t("Devam ediyor", "In Progress")
-                : t("Bekliyor", "Pending");
-
     return (
-        <div className="glass-card min-w-0 rounded-3xl border border-white/10 p-5">
-            <h3 className="mb-2 break-words text-lg font-semibold sm:text-xl">
-                {title}
-            </h3>
+        <article
+            className={`task-card ${cardColorClasses[cardColor]} ${cardViewClasses[cardView]}`}
+        >
+            <header className="task-card__header">
+                <h3 className="task-card__title">{title}</h3>
+                <div className="task-card__header-indicators">
+                    <span
+                        className={`task-card__priority ${priorityClasses[priority]}`}
+                    >
+                        {priority === "low"
+                            ? t("Düşük", "Low")
+                            : priority === "high"
+                                ? t("Yüksek", "High")
+                                : t("Orta", "Medium")}
+                    </span>
+                    {isPinned && (
+                        <span
+                            className="task-card__pin"
+                            role="img"
+                            aria-label={t("Sabitlenmiş görev", "Pinned task")}
+                            title={t("Sabitlenmiş görev", "Pinned task")}
+                        />
+                    )}
+                </div>
+            </header>
 
-            <p className="mb-4 break-words text-sm text-zinc-400">
+            <p className="task-card__description">
                 {description}
             </p>
 
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-full bg-blue-500/20 px-3 py-1 text-xs text-blue-400">
-                    {localizedStatus}
-                </span>
+            <div className="task-card__meta">
+                <label className="task-card__status-label">
+                    <span className="sr-only">{t("Görev durumu", "Task status")}</span>
+                    <select
+                        value={status}
+                        onChange={(event) => {
+                            if (isTaskStatus(event.currentTarget.value)) {
+                                onStatusChange(event.currentTarget.value);
+                            }
+                        }}
+                        className="task-card__status"
+                    >
+                        <option value="Pending">{t("Bekliyor", "Pending")}</option>
+                        <option value="In Progress">{t("Devam ediyor", "In Progress")}</option>
+                        <option value="Completed">{t("Tamamlandı", "Completed")}</option>
+                    </select>
+                </label>
 
-                <span className="break-words text-sm text-zinc-500">
+                <span className="task-card__deadline">
                     {deadline}
                 </span>
             </div>
 
             {deadlineInfo && (
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-                    <span className="text-zinc-400">
+                <div className="task-card__date-info">
+                    <span className="task-card__muted">
                         {deadlineInfo.formatted}
                     </span>
 
                     {deadlineInfo.isPast && status !== "Completed" && (
-                        <span className="text-red-400">
+                        <span className="task-card__overdue">
                             {t("Süresi geçti", "Overdue")}
                         </span>
                     )}
 
                     {deadlineInfo.isToday && (
-                        <span className="text-amber-400">
+                        <span className="task-card__due-today">
                             {t("Bugün teslim", "Due today")}
                         </span>
                     )}
                 </div>
             )}
 
+            <div className="task-card__doodles" aria-hidden="true">
+                <span className="task-card__doodle task-card__doodle--heart">♡</span>
+                <span className="task-card__doodle task-card__doodle--star">✦</span>
+                <span className="task-card__doodle task-card__doodle--clip">📎</span>
+            </div>
+
             {subtasks && subtasks.length > 0 && (
-                <div className="mt-4">
-                    <h4 className="mb-2 text-sm font-semibold text-zinc-300">
+                <section className="task-card__subtasks">
+                    <h4 className="task-card__section-title">
                         {t("Alt Görevler", "Subtasks")}
                     </h4>
 
-                    <div className="space-y-2">
+                    <div className="task-card__subtask-list">
                         {subtasks.map((subtask) => (
                             <div
                                 key={subtask.id}
-                                className="flex items-center gap-2 text-sm"
+                                className="task-card__subtask"
                             >
                                 <input
                                     type="checkbox"
@@ -134,14 +197,14 @@ function TaskCard({
                                     onChange={() =>
                                         onToggleSubtask?.(subtask.id)
                                     }
-                                    className="accent-blue-500"
+                                    className="task-card__checkbox"
                                 />
 
                                 <span
                                     className={
                                         subtask.completed
-                                            ? "flex-1 text-zinc-500 line-through"
-                                            : "flex-1 text-zinc-300"
+                                            ? "task-card__subtask-title task-card__subtask-title--completed"
+                                            : "task-card__subtask-title"
                                     }
                                 >
                                     {subtask.title}
@@ -152,7 +215,7 @@ function TaskCard({
                                     onClick={() =>
                                         onDeleteSubtask?.(subtask.id)
                                     }
-                                    className="rounded px-2 py-1 text-red-400 hover:bg-red-500/10"
+                                    className="task-card__subtask-delete"
                                     aria-label={t(
                                         "Alt görevi sil",
                                         "Delete subtask"
@@ -168,13 +231,13 @@ function TaskCard({
                         ))}
                     </div>
 
-                    <div className="mt-3">
-                        <div className="mb-1.5 flex items-center justify-between text-xs">
-                            <span className="text-zinc-400">
+                    <div className="task-card__progress">
+                        <div className="task-card__progress-labels">
+                            <span className="task-card__muted">
                                 {completedSubtasks}/{totalSubtasks}{" "}
                                 {t("tamamlandı", "completed")}
                             </span>
-                            <span className="font-medium text-zinc-300">
+                            <span className="task-card__progress-value">
                                 {subtaskProgress}%
                             </span>
                         </div>
@@ -185,40 +248,36 @@ function TaskCard({
                             aria-valuemin={0}
                             aria-valuemax={100}
                             aria-valuenow={subtaskProgress}
-                            className="h-2 overflow-hidden rounded-full bg-zinc-700"
+                            className="task-card__progress-track"
                         >
                             <div
-                                className="h-full rounded-full bg-blue-500 transition-all duration-300"
+                                className="task-card__progress-fill"
                                 style={{ width: `${subtaskProgress}%` }}
                             />
                         </div>
                     </div>
-                </div>
+                </section>
             )}
 
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="task-card__actions">
                 <button
-                    onClick={onToggle}
-                    className="min-h-10 flex-1 rounded-lg bg-green-500 px-4 py-2 text-sm hover:bg-green-600 sm:flex-none"
-                >
-                    {t("Durumu değiştir", "Toggle Status")}
-                </button>
-
-                <button
+                    type="button"
                     onClick={onEdit}
-                    className="min-h-10 flex-1 rounded-lg bg-yellow-500 px-4 py-2 text-sm hover:bg-yellow-600 sm:flex-none"
+                    className="task-card__action"
                 >
                     {t("Düzenle", "Edit")}
                 </button>
 
                 <button
+                    type="button"
                     onClick={onDelete}
-                    className="min-h-10 flex-1 rounded-lg bg-red-500 px-4 py-2 text-sm hover:bg-red-600 sm:flex-none"
+                    className="task-card__action task-card__action--delete"
                 >
                     {t("Sil", "Delete")}
                 </button>
             </div>
-        </div>
+
+        </article>
     );
 }
 

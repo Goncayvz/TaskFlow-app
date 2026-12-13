@@ -14,6 +14,7 @@ const Focus = lazy(() => import("./pages/Focus"));
 const Analytics = lazy(() => import("./pages/Analytics"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Badges = lazy(() => import("./pages/Badges"));
+const Store = lazy(() => import("./pages/Store"));
 
 function App() {
   return (
@@ -32,6 +33,7 @@ function App() {
                       <Route path="analytics" element={<Analytics />} />
                       <Route path="profile" element={<Profile />} />
                       <Route path="badges" element={<Badges />} />
+                      <Route path="store" element={<Store />} />
                     </Route>
                   </Routes>
                 </Suspense>

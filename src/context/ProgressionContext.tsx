@@ -8,72 +8,29 @@ import {
     type ReactNode,
 } from "react";
 
-import { calculatePomodoroXp, calculateLevel } from "../utils/progressionHelpers";
-
-const STORAGE_KEY = "taskflow-progression";
-
-interface ProgressionData {
-    totalEarnedXp: number;
-    availableXp: number;
-    rewardedSessionIds: string[];
-}
+import { calculatePomodoroXp } from "../utils/progressionHelpers";
+import {
+    activateStoreItemInProgression,
+    isProgressionStoreItemActive,
+    isProgressionStoreItemOwned,
+    loadProgression,
+    persistProgressionBeforeCommit,
+    purchaseStoreItemInProgression,
+    type ProgressionData,
+} from "../utils/progressionStore";
 
 interface ProgressionContextType extends ProgressionData {
-    level: number;
     earnPomodoroXp: (sessionId: string, minutes: number) => number;
     spendXp: (amount: number) => boolean;
+    purchaseStoreItem: (itemId: string) => boolean;
+    activateStoreItem: (itemId: string) => boolean;
+    isStoreItemOwned: (itemId: string) => boolean;
+    isStoreItemActive: (itemId: string) => boolean;
 }
-
-const defaultProgression: ProgressionData = {
-    totalEarnedXp: 0,
-    availableXp: 0,
-    rewardedSessionIds: [],
-};
 
 const ProgressionContext = createContext<ProgressionContextType | undefined>(
     undefined
 );
-
-function loadProgression(): ProgressionData {
-    try {
-        const savedData = localStorage.getItem(STORAGE_KEY);
-
-        if (!savedData) {
-            return defaultProgression;
-        }
-
-        const parsed: unknown = JSON.parse(savedData);
-
-        if (
-            typeof parsed !== "object" ||
-            parsed === null ||
-            !("totalEarnedXp" in parsed) ||
-            !("availableXp" in parsed) ||
-            !("rewardedSessionIds" in parsed)
-        ) {
-            return defaultProgression;
-        }
-
-        const data = parsed as ProgressionData;
-
-        if (
-            !Number.isFinite(data.totalEarnedXp) ||
-            data.totalEarnedXp < 0 ||
-            !Number.isFinite(data.availableXp) ||
-            data.availableXp < 0 ||
-            !Array.isArray(data.rewardedSessionIds) ||
-            !data.rewardedSessionIds.every(
-                (id) => typeof id === "string"
-            )
-        ) {
-            return defaultProgression;
-        }
-
-        return data;
-    } catch {
-        return defaultProgression;
-    }
-}
 
 export function ProgressionProvider({
     children,
@@ -87,14 +44,10 @@ export function ProgressionProvider({
     const progressionRef = useRef(progression);
 
     const saveProgression = useCallback((data: ProgressionData) => {
-        progressionRef.current = data;
-        setProgression(data);
-
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        } catch (error) {
-            console.error("Progression data could not be saved:", error);
-        }
+        return persistProgressionBeforeCommit(data, (persistedData) => {
+            progressionRef.current = persistedData;
+            setProgression(persistedData);
+        });
     }, []);
 
     const earnPomodoroXp = useCallback(
@@ -115,6 +68,7 @@ export function ProgressionProvider({
             }
 
             const updatedProgression: ProgressionData = {
+                ...current,
                 totalEarnedXp: current.totalEarnedXp + earnedXp,
                 availableXp: current.availableXp + earnedXp,
                 rewardedSessionIds: [
@@ -123,9 +77,7 @@ export function ProgressionProvider({
                 ],
             };
 
-            saveProgression(updatedProgression);
-
-            return earnedXp;
+            return saveProgression(updatedProgression) ? earnedXp : 0;
         },
         [saveProgression]
     );
@@ -142,21 +94,64 @@ export function ProgressionProvider({
                 return false;
             }
 
-            saveProgression({
+            return saveProgression({
                 ...current,
                 availableXp: current.availableXp - amount,
             });
-
-            return true;
         },
         [saveProgression]
     );
 
+    const purchaseStoreItem = useCallback(
+        (itemId: string): boolean => {
+            const updatedProgression = purchaseStoreItemInProgression(
+                progressionRef.current,
+                itemId
+            );
+
+            return updatedProgression
+                ? saveProgression(updatedProgression)
+                : false;
+        },
+        [saveProgression]
+    );
+
+    const activateStoreItem = useCallback(
+        (itemId: string): boolean => {
+            const current = progressionRef.current;
+            const updatedProgression = activateStoreItemInProgression(
+                current,
+                itemId
+            );
+
+            if (!updatedProgression) return false;
+            if (updatedProgression === current) return true;
+
+            return saveProgression(updatedProgression);
+        },
+        [saveProgression]
+    );
+
+    const isStoreItemOwned = useCallback(
+        (itemId: string): boolean =>
+            isProgressionStoreItemOwned(progressionRef.current, itemId),
+        []
+    );
+
+    const isStoreItemActive = useCallback(
+        (itemId: string): boolean =>
+            isProgressionStoreItemActive(progressionRef.current, itemId),
+        []
+    );
+
     const value: ProgressionContextType = {
         ...progression,
-        level: calculateLevel(progression.totalEarnedXp),
         earnPomodoroXp,
         spendXp,
+        purchaseStoreItem,
+        activateStoreItem,
+        isStoreItemOwned,
+        isStoreItemActive,
     };
 
     return (

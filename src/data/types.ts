@@ -4,6 +4,16 @@ export interface Subtask {
   completed: boolean;
 }
 
+export type TaskPriority = "low" | "medium" | "high";
+export type TaskCardColor =
+    | "default"
+    | "yellow"
+    | "pink"
+    | "blue"
+    | "green"
+    | "lavender";
+export type TaskCardView = "plain" | "lined" | "grid";
+
 export interface Task {
     id: number;
     title: string;
@@ -14,6 +24,10 @@ export interface Task {
     subtasks?: Subtask[];
     createdAt?: number;
     completedAt?: number;
+    priority?: TaskPriority;
+    cardColor?: TaskCardColor;
+    cardView?: TaskCardView;
+    isPinned?: boolean;
 }
 
 export interface User {

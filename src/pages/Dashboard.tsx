@@ -1,9 +1,11 @@
 ﻿import { useEffect, useState } from "react";
 import Header from "../components/Header";
 import TaskCard from "../components/TaskCard";
+import TaskFormModal, { type TaskFormValues } from "../components/TaskFormModal";
 import { useBadge } from "../context/BadgeContext";
 import { useNotification } from "../context/NotificationContext";
 import { localizeBilingualText, useLanguage } from "../context/LanguageContext";
+import { useProgression } from "../context/ProgressionContext";
 import type { Task } from "../data/types";
 import {
   COMPLETED_POMODOROS_STORAGE_KEY,
@@ -12,19 +14,16 @@ import {
   getPomodoroWorkDays,
   loadCompletedPomodoros
 } from "../utils/focusHelpers";
+import { loadTasks, saveTasks } from "../utils/taskStorage";
 
 function Dashboard() {
   const { checkAndAwardBadges } = useBadge();
   const { addNotification } = useNotification();
   const { language, t } = useLanguage();
+  const { totalEarnedXp, availableXp } = useProgression();
 
-  const [tasks, setTasks] = useState<Task[]>(() => {
-    const savedTasks = localStorage.getItem("tasks");
-
-
-    return savedTasks
-      ? JSON.parse(savedTasks)
-      : [
+  const [tasks, setTasks] = useState<Task[]>(() =>
+    loadTasks([
         {
           id: 1,
           title: t("UI Tasarım Sistemi", "UI Design System"),
@@ -39,23 +38,17 @@ function Dashboard() {
           status: "Completed",
           deadline: t("Tamamlandı", "Done")
         }
-      ];
-  });
+      ])
+  );
   //Subtask management states
   const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
   const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
   const [completedPomodoros, setCompletedPomodoros] = useState(loadCompletedPomodoros)
 
-  const [newTitle, setNewTitle] = useState("");
-  const [newDesc, setNewDesc] = useState("");
-  const [newDeadlineDate, setNewDeadlineDate] = useState("");
   const [filter, setFilter] = useState("all");
 
-  const [isEditing, setIsEditing] = useState(false);
+  const [isTaskFormOpen, setIsTaskFormOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
-  const [editTitle, setEditTitle] = useState("");
-  const [editDesc, setEditDesc] = useState("");
-  const [editDeadlineDate, setEditDeadlineDate] = useState("");
 
   useEffect(() => {
     const refreshPomodoros = () => setCompletedPomodoros(loadCompletedPomodoros());
@@ -76,7 +69,7 @@ function Dashboard() {
   const { currentStreak, longestStreak } = getPomodoroStreaks(workDays);
 
   useEffect(() => {
-    localStorage.setItem("tasks", JSON.stringify(tasks));
+    saveTasks(tasks);
 
     const completedCount = tasks.filter((t) => t.status === "Completed").length;
     const newBadges = checkAndAwardBadges(completedCount, tasks.length);
@@ -99,28 +92,11 @@ function Dashboard() {
     return true;
   });
 
-  function handleAddTask() {
-    if (!newTitle.trim()) return;
-
-    const now = Date.now();
-
-    const newTask: Task = {
-      id: now,
-      title: newTitle,
-      description: newDesc,
-      status: "In Progress",
-      deadline: t("Yeni", "New"),
-      createdAt: now,
-      deadlineDate: newDeadlineDate || null,
-
-    };
-
-    setTasks((prev) => [...prev, newTask]);
-
-    setNewTitle("");
-    setNewDesc("");
-    setNewDeadlineDate("");
+  function openCreateTaskModal() {
+    setSelectedTask(null);
+    setIsTaskFormOpen(true);
   }
+
   function addSubtask() {
     if (!newSubtaskTitle.trim() || selectedTaskId === null) return;
 
@@ -179,19 +155,16 @@ function Dashboard() {
     setTasks((prev) => prev.filter((task) => task.id !== id));
   }
 
-  function toggleTaskStatus(id: number) {
+  function changeTaskStatus(id: number, status: Task["status"]) {
     setTasks((prev) =>
       prev.map((task) => {
-        if (task.id !== id) return task;
-
-        const newStatus =
-          task.status === "Completed" ? "In Progress" : "Completed";
+        if (task.id !== id || task.status === status) return task;
 
         return {
           ...task,
-          status: newStatus,
+          status,
           completedAt:
-            newStatus === "Completed" ? Date.now() : undefined
+            status === "Completed" ? task.completedAt ?? Date.now() : undefined
         };
       })
     );
@@ -199,28 +172,28 @@ function Dashboard() {
 
   function openEditModal(task: Task) {
     setSelectedTask(task);
-    setEditTitle(task.title);
-    setEditDesc(task.description);
-    setEditDeadlineDate(task.deadlineDate ?? "");
-    setIsEditing(true);
   }
 
-  function updateTask() {
-    if (!selectedTask) return;
-    setTasks((prev) =>
-      prev.map((task) =>
-        task.id === selectedTask.id
-          ? {
-            ...task,
-            title: editTitle,
-            description: editDesc,
-            deadlineDate: editDeadlineDate || null
-          }
-          : task
-      )
-    );
+  function saveTask(values: TaskFormValues) {
+    if (selectedTask) {
+      setTasks((prev) =>
+        prev.map((task) =>
+          task.id === selectedTask.id ? { ...task, ...values } : task
+        )
+      );
+    } else {
+      const now = Date.now();
+      const newTask: Task = {
+        id: now,
+        ...values,
+        status: "In Progress",
+        deadline: t("Yeni", "New"),
+        createdAt: now,
+      };
+      setTasks((prev) => [...prev, newTask]);
+    }
 
-    setIsEditing(false);
+    setIsTaskFormOpen(false);
     setSelectedTask(null);
   }
 
@@ -228,7 +201,7 @@ function Dashboard() {
     <div className="relative flex-1 overflow-hidden bg-transparent px-4 py-6 sm:p-8">
       <div className="relative z-10">
         <Header />
-        <div className="grid grid-cols-1 sm:grid-cols-2  gap-4 mb-8">
+        <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="glass-card rounded-2xl border border-white/10 p-5">
         <div className="text-3xl mb-2">🔥</div>
         <p className="text-sm text-zinc-400">
@@ -247,46 +220,32 @@ function Dashboard() {
           {longestStreak} {t("gün", "days")}
         </p>
           </div>
+          <div className="glass-card rounded-2xl border border-white/10 p-5">
+            <div className="mb-2 text-3xl">⭐</div>
+            <p className="text-sm text-zinc-400">
+              {t("Toplam kazanılan XP", "Total XP Earned")}
+            </p>
+            <p className="mt-2 text-3xl font-bold">{totalEarnedXp} XP</p>
+            <p className="mt-2 text-sm text-zinc-400">
+              {t("Kullanılabilir", "Available")}:{" "}
+              <span className="font-semibold text-white">{availableXp} XP</span>
+            </p>
+          </div>
         </div>
 
         <div className="absolute inset-0 -z-10 bg-transparent" aria-hidden="true" />
 
 
-        <div className="mb-8 glass-card p-5 sm:p-6 rounded-3xl border border-white/10">
-          <h3 className="text-xl font-semibold mb-4">{t("Yeni görev ekle", "Add New Task")}</h3>
-
-          <div className="flex flex-col sm:flex-row gap-4">
-            <input
-              type="text"
-              placeholder={t("Görev başlığı", "Task Title")}
-              value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
-              className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white"
-            />
-
-            <input
-              type="text"
-              placeholder={t("Görev açıklaması", "Task Description")}
-              value={newDesc}
-              onChange={(e) => setNewDesc(e.target.value)}
-              className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white"
-            />
-
-            <input
-              type="date"
-              value={newDeadlineDate}
-              onChange={(e) => setNewDeadlineDate(e.target.value)}
-              className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white"
-            />
-
-            <button
-              onClick={handleAddTask}
-              className="min-h-10 w-full rounded-lg bg-blue-500 px-6 py-2 sm:w-auto"
-            >
-              {t("Görev ekle", "Add Task")}
-            </button>
+        <div className="mb-8 flex flex-col gap-4 rounded-3xl border border-white/10 p-5 glass-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <h3 className="text-xl font-semibold">{t("Yeni görev ekle", "Add New Task")}</h3>
+          <button
+            type="button"
+            onClick={openCreateTaskModal}
+            className="min-h-10 w-full rounded-lg bg-blue-500 px-6 py-2 sm:w-auto"
+          >
+            {t("Görev ekle", "Add Task")}
+          </button>
           </div>
-        </div>
 
         <div className="mb-8 glass-card rounded-3xl border border-white/10 p-5 sm:p-6">
           <h3 className="mb-4 text-xl font-semibold">{t("Alt görev ekle", "Add Subtask")}</h3>
@@ -362,8 +321,12 @@ function Dashboard() {
               deadline={task.deadline}
               deadlineDate={task.deadlineDate}
               subtasks={task.subtasks}
+              priority={task.priority}
+              cardColor={task.cardColor}
+              cardView={task.cardView}
+              isPinned={task.isPinned}
               onDelete={() => deleteTask(task.id)}
-              onToggle={() => toggleTaskStatus(task.id)}
+              onStatusChange={(status) => changeTaskStatus(task.id, status)}
               onEdit={() => openEditModal(task)}
               onToggleSubtask={(subtaskId) => toggleSubtask(task.id, subtaskId)}
               onDeleteSubtask={(subtaskId) => deleteSubtask(task.id, subtaskId)}
@@ -371,48 +334,16 @@ function Dashboard() {
           ))}
         </div>
 
-        {isEditing && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 px-4 py-6">
-            <div className="w-full max-w-md rounded-lg border border-white/10 bg-zinc-900 p-5 sm:p-6">
-              <h2 className="text-xl mb-4">{t("Görevi düzenle", "Edit Task")}</h2>
-
-              <input
-                className="mb-3 w-full rounded-lg border border-zinc-700 bg-zinc-800 p-3"
-                value={editTitle}
-                onChange={(e) => setEditTitle(e.target.value)}
-              />
-
-              <input
-                className="mb-3 w-full rounded-lg border border-zinc-700 bg-zinc-800 p-3"
-                value={editDesc}
-                onChange={(e) => setEditDesc(e.target.value)}
-              />
-
-              <input
-                type="date"
-                className="mb-3 w-full rounded-lg border border-zinc-700 bg-zinc-800 p-3"
-                value={editDeadlineDate}
-                onChange={(e) => setEditDeadlineDate(e.target.value)}
-              />
-
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <button onClick={updateTask} className="w-full rounded bg-green-500 px-4 py-2 sm:w-auto">
-                  {t("Kaydet", "Save")}
-                </button>
-
-                <button
-                  onClick={() => {
-                    setIsEditing(false);
-                    setSelectedTask(null);
-                  }}
-                  className="w-full rounded bg-red-500 px-4 py-2 sm:w-auto"
-                >
-                  {t("İptal", "Cancel")}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        <TaskFormModal
+          isOpen={isTaskFormOpen || selectedTask !== null}
+          mode={selectedTask ? "edit" : "create"}
+          task={selectedTask}
+          onClose={() => {
+            setIsTaskFormOpen(false);
+            setSelectedTask(null);
+          }}
+          onSave={saveTask}
+        />
       </div>
     </div>
   );

@@ -42,7 +42,8 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
     { to: "/tasks", label: t("Görevler", "Tasks"), icon: "✅" },
     { to: "/focus", label: t("Odak", "Focus"), icon: "🎯" },
     { to: "/analytics", label: t("Analizler", "Analytics"), icon: "📊" },
-    { to: "/badges", label: t("Rozetler", "Badges"), icon: "🏅" }
+    { to: "/badges", label: t("Rozetler", "Badges"), icon: "🏅" },
+    { to: "/store", label: t("Mağaza", "Store"), icon: "🛍️" }
   ];
 
   const profileContent = (

@@ -1,0 +1,90 @@
+export type StoreCategory =
+  | "themes"
+  | "backgrounds"
+  | "icons"
+  | "profile-decorations";
+
+export interface StoreLocalizedText {
+  tr: string;
+  en: string;
+}
+
+export interface StoreItem {
+  id: string;
+  name: StoreLocalizedText;
+  description: StoreLocalizedText;
+  category: StoreCategory;
+  price: number;
+  preview: string;
+  isDefault?: boolean;
+}
+
+export const STORE_ITEMS: StoreItem[] = [
+  {
+    id: "theme-midnight",
+    name: { tr: "Gece", en: "Midnight" },
+    description: {
+      tr: "Gece tonlarında sakin bir tema",
+      en: "A calm theme in night tones",
+    },
+    category: "themes",
+    price: 100,
+    preview: "🌙",
+  },
+  {
+    id: "theme-violet",
+    name: { tr: "Menekşe", en: "Violet" },
+    description: { tr: "Mor tonlarında bir tema", en: "A theme in violet tones" },
+    category: "themes",
+    price: 120,
+    preview: "💜",
+  },
+  {
+    id: "background-aurora",
+    name: { tr: "Kuzey Işıkları", en: "Aurora" },
+    description: { tr: "Gökyüzünden ilham alan arka plan", en: "A sky-inspired background" },
+    category: "backgrounds",
+    price: 80,
+    preview: "🌌",
+  },
+  {
+    id: "background-forest",
+    name: { tr: "Orman", en: "Forest" },
+    description: { tr: "Doğadan ilham alan arka plan", en: "A nature-inspired background" },
+    category: "backgrounds",
+    price: 80,
+    preview: "🌲",
+  },
+  {
+    id: "icon-celestial",
+    name: { tr: "Göksel", en: "Celestial" },
+    description: { tr: "Yıldız ve ay simgeleri", en: "Star and moon icons" },
+    category: "icons",
+    price: 40,
+    preview: "✨",
+  },
+  {
+    id: "icon-nature",
+    name: { tr: "Doğa", en: "Nature" },
+    description: { tr: "Bitki ve doğa simgeleri", en: "Plant and nature icons" },
+    category: "icons",
+    price: 40,
+    preview: "🍃",
+  },
+  {
+    id: "decoration-golden-frame",
+    name: { tr: "Altın Çerçeve", en: "Golden Frame" },
+    description: { tr: "Profil için örnek bir süsleme", en: "A sample profile decoration" },
+    category: "profile-decorations",
+    price: 100,
+    preview: "🏅",
+  },
+  {
+    id: "decoration-sparkle",
+    name: { tr: "Parıltı", en: "Sparkle" },
+    description: { tr: "Profil için yıldızlı bir süsleme", en: "A starry profile decoration" },
+    category: "profile-decorations",
+    price: 60,
+    preview: "🌟",
+  },
+];

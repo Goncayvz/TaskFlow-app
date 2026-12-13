@@ -17,7 +17,7 @@ function Badges() {
 
   const categories = {
     completions: {
-      name: `🎯 ${t("Tamamlama seviyeleri", "Completion Levels")}`,
+      name: `🎯 ${t("Tamamlama rozetleri", "Completion Badges")}`,
       color: "from-blue-900 to-blue-800"
     },
     speed: {
