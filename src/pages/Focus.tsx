@@ -1,19 +1,21 @@
 ﻿import { useCallback, useEffect, useMemo, useState, useRef } from "react"
 import { useNotification } from "../context/NotificationContext"
 import { localizeBilingualText, useLanguage } from "../context/LanguageContext"
-import { formatTime, getDirectAudioUrl, getYoutubeEmbedUrl } from "../utils/focusHelpers"
+import {
+  COMPLETED_POMODOROS_STORAGE_KEY,
+  COMPLETED_POMODOROS_UPDATED_EVENT,
+  formatTime,
+  getDirectAudioUrl,
+  getYoutubeEmbedUrl,
+  loadCompletedPomodoros,
+  type CompletedPomodoro
+} from "../utils/focusHelpers"
 import "../styles/focus-mode.css"
+import { useProgression } from "../context/ProgressionContext";
 
 type PresetKey = keyof typeof PRESETS
 type FocusMode = PresetKey | "custom"
 type SoundKey = keyof typeof SOUND_TYPES
-
-type CompletedPomodoro = {
-  id: string
-  completedAt: string
-  minutes: number
-  mode: string
-}
 
 type FocusSettings = {
   mode: FocusMode
@@ -78,18 +80,6 @@ const formatCompletedTime = (dateString: string, language: "tr" | "en") => {
   }
 }
 
-const loadCompletedPomodoros = (): CompletedPomodoro[] => {
-  if (typeof window === "undefined") return []
-
-  try {
-    const saved = localStorage.getItem("focus-completed-pomodoros")
-    const parsed = saved ? JSON.parse(saved) : []
-    return Array.isArray(parsed) ? (parsed as CompletedPomodoro[]).slice(0, 8) : []
-  } catch {
-    return []
-  }
-}
-
 const defaultSettings: FocusSettings = {
   mode: "pomodoro",
   workMinutes: 25,
@@ -127,6 +117,7 @@ const loadFocusSettings = (): FocusSettings => {
 function Focus() {
   const { addNotification } = useNotification()
   const { language, t } = useLanguage()
+  const { earnPomodoroXp } = useProgression()
   const initialSettings = loadFocusSettings()
 
   const [mode, setMode] = useState<FocusMode>(initialSettings.mode)
@@ -171,7 +162,8 @@ function Focus() {
   }, [mode, workMinutes, shortBreakMinutes, longBreakMinutes, soundType, ambientVolume, bgSoundOn, youtubeUrl])
 
   useEffect(() => {
-    localStorage.setItem("focus-completed-pomodoros", JSON.stringify(completedPomodoros))
+    localStorage.setItem(COMPLETED_POMODOROS_STORAGE_KEY, JSON.stringify(completedPomodoros))
+    window.dispatchEvent(new Event(COMPLETED_POMODOROS_UPDATED_EVENT))
   }, [completedPomodoros])
 
   const directAudioUrl = useMemo(() => {
@@ -244,18 +236,22 @@ function Focus() {
   }, [])
 
   const endSessionRef = useRef<(() => void) | null>(null)
+  const sessionCompletionHandledRef = useRef(false)
+
+  useEffect(() => {
+    sessionCompletionHandledRef.current = false
+  }, [isWorkSession])
 
   useEffect(() => {
     if (!isRunning) return
 
     const timeoutId = setTimeout(() => {
-      setSecondsLeft((prev: number) => {
-        if (prev <= 1) {
-          endSessionRef.current?.()
-          return prev
-        }
-        return prev - 1
-      })
+      if (secondsLeft <= 1) {
+        endSessionRef.current?.()
+        return
+      }
+
+      setSecondsLeft(secondsLeft - 1)
     }, 1000)
 
     return () => clearTimeout(timeoutId)
@@ -397,22 +393,24 @@ function Focus() {
   }
 
   const endSession = useCallback(() => {
+    if (sessionCompletionHandledRef.current) return
+    sessionCompletionHandledRef.current = true
+
     if (isWorkSession) {
       const completedAt = new Date().toISOString()
+      const completedPomodoro: CompletedPomodoro = {
+        id: crypto.randomUUID(),
+        completedAt,
+        minutes: workMinutes,
+        mode: mode === "extended" ? "Uzun (Long)" : mode === "quick" ? "Hızlı (Quick)" : mode === "custom" ? "Özel (Custom)" : "Pomodoro"
+      }
       const nextCycle = cycleCount + 1
       const nextBreak = nextCycle >= 4 ? longBreakMinutes : shortBreakMinutes
       const isLongBreak = nextCycle >= 4
       setCompletedPomodoros((prev: CompletedPomodoro[]) =>
-        [
-          {
-            id: `${completedAt}-${prev.length}`,
-            completedAt,
-            minutes: workMinutes,
-            mode: mode === "extended" ? "Uzun (Long)" : mode === "quick" ? "Hızlı (Quick)" : mode === "custom" ? "Özel (Custom)" : "Pomodoro"
-          },
-          ...prev
-        ].slice(0, 8)
+        [completedPomodoro, ...prev]
       )
+      earnPomodoroXp(completedPomodoro.id, completedPomodoro.minutes)
       setIsWorkSession(false)
       setMottoIndex(0)
       setSecondsLeft(nextBreak * 60)
@@ -433,6 +431,7 @@ function Focus() {
   }, [
     addNotification,
     cycleCount,
+    earnPomodoroXp,
     isWorkSession,
     longBreakMinutes,
     mode,

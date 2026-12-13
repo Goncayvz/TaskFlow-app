@@ -5,6 +5,13 @@ import { useBadge } from "../context/BadgeContext";
 import { useNotification } from "../context/NotificationContext";
 import { localizeBilingualText, useLanguage } from "../context/LanguageContext";
 import type { Task } from "../data/types";
+import {
+  COMPLETED_POMODOROS_STORAGE_KEY,
+  COMPLETED_POMODOROS_UPDATED_EVENT,
+  getPomodoroStreaks,
+  getPomodoroWorkDays,
+  loadCompletedPomodoros
+} from "../utils/focusHelpers";
 
 function Dashboard() {
   const { checkAndAwardBadges } = useBadge();
@@ -37,6 +44,7 @@ function Dashboard() {
   //Subtask management states
   const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
   const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
+  const [completedPomodoros, setCompletedPomodoros] = useState(loadCompletedPomodoros)
 
   const [newTitle, setNewTitle] = useState("");
   const [newDesc, setNewDesc] = useState("");
@@ -48,6 +56,24 @@ function Dashboard() {
   const [editTitle, setEditTitle] = useState("");
   const [editDesc, setEditDesc] = useState("");
   const [editDeadlineDate, setEditDeadlineDate] = useState("");
+
+  useEffect(() => {
+    const refreshPomodoros = () => setCompletedPomodoros(loadCompletedPomodoros());
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === COMPLETED_POMODOROS_STORAGE_KEY) refreshPomodoros();
+    };
+
+    window.addEventListener(COMPLETED_POMODOROS_UPDATED_EVENT, refreshPomodoros);
+    window.addEventListener("storage", handleStorage);
+
+    return () => {
+      window.removeEventListener(COMPLETED_POMODOROS_UPDATED_EVENT, refreshPomodoros);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, []);
+
+  const workDays = getPomodoroWorkDays(completedPomodoros);
+  const { currentStreak, longestStreak } = getPomodoroStreaks(workDays);
 
   useEffect(() => {
     localStorage.setItem("tasks", JSON.stringify(tasks));
@@ -202,6 +228,26 @@ function Dashboard() {
     <div className="relative flex-1 overflow-hidden bg-transparent px-4 py-6 sm:p-8">
       <div className="relative z-10">
         <Header />
+        <div className="grid grid-cols-1 sm:grid-cols-2  gap-4 mb-8">
+        <div className="glass-card rounded-2xl border border-white/10 p-5">
+        <div className="text-3xl mb-2">🔥</div>
+        <p className="text-sm text-zinc-400">
+          {t("Mevcut Çalışma Serisi", "Current Work Streak")}
+        </p>
+        <p className="text-3xl font-bold mt-2">
+          {currentStreak} {t("gün", "days")}
+        </p>
+        </div>
+        <div className="glass-card rounded-2xl border border-white/10 p-5">
+        <div className="text-3xl mb-2">🏆</div>
+        <p className="text-sm text-zinc-400">
+          {t("En Uzun Çalışma Serisi", "Longest Work Streak")}
+        </p>
+        <p className="text-3xl font-bold mt-2">
+          {longestStreak} {t("gün", "days")}
+        </p>
+          </div>
+        </div>
 
         <div className="absolute inset-0 -z-10 bg-transparent" aria-hidden="true" />
 
