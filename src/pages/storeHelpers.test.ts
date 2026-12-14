@@ -22,7 +22,7 @@ describe("store presentation helpers", () => {
     });
 
     it("filters products when the selected category changes", () => {
-        expect(getStoreItemsByCategory(STORE_ITEMS, "themes")).toHaveLength(2);
+        expect(getStoreItemsByCategory(STORE_ITEMS, "themes")).toHaveLength(12);
         expect(getStoreItemsByCategory(STORE_ITEMS, "backgrounds")).toHaveLength(2);
         expect(getStoreItemsByCategory(STORE_ITEMS, "icons")).toHaveLength(2);
         expect(

@@ -10,6 +10,7 @@ import {
     persistProgressionBeforeCommit,
     purchaseStoreItemInProgression,
     PROGRESSION_STORAGE_KEY,
+    type ProgressionData,
     type ProgressionStorage,
 } from "./progressionStore";
 
@@ -26,7 +27,7 @@ class MemoryStorage implements ProgressionStorage {
 }
 
 describe("progression store data", () => {
-    it("keeps eight paid items with two items in each category", () => {
+    it("keeps twelve themes and two items in each other category", () => {
         const categories: StoreCategory[] = [
             "themes",
             "backgrounds",
@@ -34,13 +35,69 @@ describe("progression store data", () => {
             "profile-decorations",
         ];
 
-        expect(STORE_ITEMS).toHaveLength(8);
+        expect(STORE_ITEMS).toHaveLength(18);
         expect(STORE_ITEMS.every((item) => item.price > 0)).toBe(true);
         for (const category of categories) {
             expect(
                 STORE_ITEMS.filter((item) => item.category === category)
-            ).toHaveLength(2);
+            ).toHaveLength(category === "themes" ? 12 : 2);
         }
+    });
+
+    it("purchases, activates, and reloads every new theme without changing backgrounds", () => {
+        const newThemeIds = STORE_ITEMS.filter(
+            (item) =>
+                item.category === "themes" &&
+                item.id !== "theme-midnight" &&
+                item.id !== "theme-violet"
+        ).map((item) => item.id);
+        const storage = new MemoryStorage();
+        let progression: ProgressionData = {
+            ...createDefaultProgression(),
+            availableXp: 2000,
+            ownedStoreItemIds: ["background-forest"],
+            activeStoreItems: {
+                ...createDefaultProgression().activeStoreItems,
+                backgrounds: "background-forest",
+            },
+        };
+
+        for (const themeId of newThemeIds) {
+            expect(
+                activateStoreItemInProgression(progression, themeId)
+            ).toBeNull();
+
+            const purchased = purchaseStoreItemInProgression(
+                progression,
+                themeId
+            );
+            if (!purchased) throw new Error(`Expected purchase for ${themeId}`);
+            expect(purchased.availableXp).toBe(progression.availableXp - 150);
+
+            const activated = activateStoreItemInProgression(
+                purchased,
+                themeId
+            );
+            if (!activated) throw new Error(`Expected activation for ${themeId}`);
+            expect(activated.activeStoreItems.themes).toBe(themeId);
+            expect(activated.activeStoreItems.backgrounds).toBe(
+                "background-forest"
+            );
+            expect(persistProgressionBeforeCommit(activated, () => {}, storage))
+                .toBe(true);
+
+            progression = loadProgression(storage);
+            expect(progression.activeStoreItems.themes).toBe(themeId);
+            expect(progression.activeStoreItems.backgrounds).toBe(
+                "background-forest"
+            );
+        }
+
+        expect(progression.availableXp).toBe(500);
+        expect(progression.ownedStoreItemIds).toEqual([
+            "background-forest",
+            ...newThemeIds,
+        ]);
     });
 
     it("purchases an item when the XP balance is sufficient", () => {

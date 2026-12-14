@@ -602,7 +602,7 @@ function Focus() {
 
   return (
     <div
-      className={`focus-page px-4 py-6 sm:p-8 min-h-screen overflow-hidden relative text-white ${
+      className={`focus-page px-4 py-6 sm:p-8 min-h-screen overflow-hidden relative text-[var(--theme-text-primary)] ${
         isWorkSession ? "focus-page--work" : "focus-page--break"
       }`}
     >
@@ -635,11 +635,11 @@ function Focus() {
       </div>
 
       <div className="max-w-7xl mx-auto space-y-8 sm:space-y-10 relative z-10">
-        <section className="glass-card p-5 sm:p-8 rounded-3xl border border-white/10 shadow-2xl overflow-hidden">
+        <section className="glass-card p-5 sm:p-8 rounded-3xl shadow-2xl overflow-hidden">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
               <h1 className="text-3xl sm:text-4xl font-bold">{t("Odaklanma modları", "Focus Modes")}</h1>
-              <p className="text-zinc-300 mt-2 max-w-2xl text-sm sm:text-base">
+              <p className="text-[var(--theme-text-secondary)] mt-2 max-w-2xl text-sm sm:text-base">
                 {t(
                   "Pomodoro çalışma ve mola sürelerini özelleştir. Süre bitimine yaklaşınca görsel ve ekran bildirimleri al.",
                   "Customize Pomodoro work and break durations. Get visual and on-screen alerts as time runs out."
@@ -648,22 +648,22 @@ function Focus() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <label className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-zinc-900/80 px-4 py-3 text-sm text-zinc-200">
+              <label className="inline-flex items-center gap-2 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface-secondary)] px-4 py-3 text-sm text-[var(--theme-text-secondary)]">
                 <input
                   type="checkbox"
                   checked={soundOn}
                   onChange={() => setSoundOn((prev: boolean) => !prev)}
-                  className="h-4 w-4 rounded border-zinc-700 bg-zinc-800 text-blue-500 focus:ring-blue-400"
+                  className="h-4 w-4 accent-[var(--theme-accent-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)]"
                 />
                 {t("Ses efektleri", "Sound effects")}
               </label>
 
-              <label className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-zinc-900/80 px-4 py-3 text-sm text-zinc-200">
+              <label className="inline-flex items-center gap-2 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface-secondary)] px-4 py-3 text-sm text-[var(--theme-text-secondary)]">
                 <input
                   type="checkbox"
                   checked={bgSoundOn}
                   onChange={() => setBgSoundOn((prev: boolean) => !prev)}
-                  className="h-4 w-4 rounded border-zinc-700 bg-zinc-800 text-blue-500 focus:ring-blue-400"
+                  className="h-4 w-4 accent-[var(--theme-accent-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)]"
                 />
                 {t("Arka plan sesi", "Background sound")}
               </label>
@@ -675,7 +675,9 @@ function Focus() {
                     type="button"
                     onClick={() => applyPreset(preset)}
                     className={`rounded-2xl px-4 sm:px-5 py-3 text-sm font-semibold transition ${
-                      mode === preset ? "bg-blue-500 text-white" : "bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
+                      mode === preset
+                        ? "bg-[var(--theme-button)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-accent-primary)]"
+                        : "bg-[var(--theme-surface-secondary)] text-[var(--theme-text-secondary)] hover:bg-[var(--theme-control-hover)] hover:text-[var(--theme-text-primary)]"
                     }`}
                   >
                     {preset === "pomodoro" ? "Pomodoro" : preset === "quick" ? t("Hızlı", "Quick") : t("Uzun", "Long")}
@@ -687,17 +689,17 @@ function Focus() {
         </section>
 
         <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-          <section className="glass-card p-5 sm:p-8 rounded-3xl border border-white/10 shadow-2xl relative overflow-hidden">
+          <section className="glass-card p-5 sm:p-8 rounded-3xl shadow-2xl relative overflow-hidden">
             <div className="flex items-center justify-between mb-6 gap-4">
               <div>
-                <p className="text-sm uppercase tracking-[0.3em] text-blue-300">{t(`${sessionLabel} zamanlayıcı`, `${sessionLabel} Timer`)}</p>
+                <p className="text-sm uppercase tracking-[0.3em] text-[var(--theme-accent-primary)]">{t(`${sessionLabel} zamanlayıcı`, `${sessionLabel} Timer`)}</p>
                 <h2 className="text-3xl sm:text-4xl font-bold mt-3">{formatTime(secondsLeft)}</h2>
               </div>
               <div className="text-right">
-                <p className="text-zinc-300 text-sm sm:text-base">{sessionSubLabel}</p>
+                <p className="text-[var(--theme-text-secondary)] text-sm sm:text-base">{sessionSubLabel}</p>
                 <span
-                  className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-                    isWorkSession ? "bg-green-500/20 text-green-300" : "bg-sky-500/20 text-sky-300"
+                  className={`focus-session-badge inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                    isWorkSession ? "focus-session-badge--work" : "focus-session-badge--break"
                   }`}
                 >
                   {sessionLabel}
@@ -714,14 +716,14 @@ function Focus() {
                 <svg className="focus-timer-ring__svg" viewBox="0 0 320 320" width="320" height="320" aria-hidden="true">
                   <defs>
                     <linearGradient id="ringGradientWork" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="rgba(56, 189, 248, 0.95)" />
-                      <stop offset="55%" stopColor="rgba(59, 130, 246, 0.85)" />
-                      <stop offset="100%" stopColor="rgba(14, 165, 233, 0.90)" />
+                      <stop offset="0%" stopColor="var(--theme-accent-primary)" stopOpacity="0.95" />
+                      <stop offset="55%" stopColor="var(--theme-button)" stopOpacity="0.85" />
+                      <stop offset="100%" stopColor="var(--theme-accent-primary)" stopOpacity="0.9" />
                     </linearGradient>
                     <linearGradient id="ringGradientBreak" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="rgba(52, 211, 153, 0.95)" />
-                      <stop offset="55%" stopColor="rgba(16, 185, 129, 0.85)" />
-                      <stop offset="100%" stopColor="rgba(34, 211, 238, 0.90)" />
+                      <stop offset="0%" stopColor="var(--theme-accent-secondary)" stopOpacity="0.95" />
+                      <stop offset="55%" stopColor="var(--theme-accent-primary)" stopOpacity="0.85" />
+                      <stop offset="100%" stopColor="var(--theme-accent-secondary)" stopOpacity="0.9" />
                     </linearGradient>
                   </defs>
 
@@ -749,47 +751,47 @@ function Focus() {
               <button
                 type="button"
                 onClick={handleRunningToggle}
-                className="flex-1 sm:flex-none rounded-2xl bg-blue-500 px-6 py-3 font-semibold text-white hover:bg-blue-400"
+                className="flex-1 sm:flex-none rounded-2xl bg-[var(--theme-button)] px-6 py-3 font-semibold text-[var(--theme-text-primary)] transition hover:bg-[var(--theme-accent-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)]"
               >
                 {isRunning ? t("Duraklat", "Pause") : t("Başlat", "Start")}
               </button>
               <button
                 type="button"
                 onClick={resetTimer}
-                className="flex-1 sm:flex-none rounded-2xl border border-white/10 bg-white/5 px-6 py-3 text-white hover:bg-white/10"
+                className="flex-1 sm:flex-none rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface-primary)] px-6 py-3 text-[var(--theme-text-primary)] transition hover:bg-[var(--theme-control-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)]"
               >
                 {t("Sıfırla", "Reset")}
               </button>
               <button
                 type="button"
                 onClick={handleCustomSave}
-                className="flex-1 rounded-2xl border border-emerald-500 bg-emerald-500/10 px-6 py-3 text-emerald-200 hover:bg-emerald-500/20 sm:flex-none"
+                className="focus-save-button flex-1 rounded-2xl border px-6 py-3 font-semibold transition sm:flex-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-secondary)]"
               >
                 {t("Ayarları kaydet", "Save Settings")}
               </button>
             </div>
 
             <div className="mt-8 grid gap-4 sm:grid-cols-3">
-              <div className="rounded-3xl border border-white/10 bg-white/5 p-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">{t("Çalışma süresi", "Work duration")}</p>
+              <div className="rounded-3xl border border-[var(--theme-border)] bg-[var(--theme-surface-secondary)] p-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-[var(--theme-text-secondary)]">{t("Çalışma süresi", "Work duration")}</p>
                 <p className="mt-3 text-3xl font-semibold">{workMinutes} {t("dk", "min")}</p>
               </div>
-              <div className="rounded-3xl border border-white/10 bg-white/5 p-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">{t("Kısa mola", "Short break")}</p>
+              <div className="rounded-3xl border border-[var(--theme-border)] bg-[var(--theme-surface-secondary)] p-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-[var(--theme-text-secondary)]">{t("Kısa mola", "Short break")}</p>
                 <p className="mt-3 text-3xl font-semibold">{shortBreakMinutes} {t("dk", "min")}</p>
               </div>
-              <div className="rounded-3xl border border-white/10 bg-white/5 p-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">{t("Uzun mola", "Long break")}</p>
+              <div className="rounded-3xl border border-[var(--theme-border)] bg-[var(--theme-surface-secondary)] p-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-[var(--theme-text-secondary)]">{t("Uzun mola", "Long break")}</p>
                 <p className="mt-3 text-3xl font-semibold">{longBreakMinutes} {t("dk", "min")}</p>
               </div>
             </div>
-            <div className="mt-8 rounded-3xl border border-white/10 bg-zinc-950/30 p-5">
+            <div className="mt-8 rounded-3xl border border-[var(--theme-border)] bg-[var(--theme-surface-primary)] p-5">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-lg font-semibold text-white">{t("Tamamlanan Pomodorolar", "Completed Pomodoros")}</h3>
-                  <p className="text-sm text-zinc-400">{t("Son odak oturumların burada listelenir.", "Your latest focus sessions are listed here.")}</p>
+                  <h3 className="text-lg font-semibold text-[var(--theme-text-primary)]">{t("Tamamlanan Pomodorolar", "Completed Pomodoros")}</h3>
+                  <p className="text-sm text-[var(--theme-text-secondary)]">{t("Son odak oturumların burada listelenir.", "Your latest focus sessions are listed here.")}</p>
                 </div>
-                <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-sm font-semibold text-emerald-300">
+                <span className="rounded-full bg-[var(--theme-control-hover)] px-3 py-1 text-sm font-semibold text-[var(--theme-accent-secondary)]">
                   {completedPomodoros.length} {t("oturum", "sessions")}
                 </span>
               </div>
@@ -799,72 +801,72 @@ function Focus() {
                   {completedPomodoros.map((pomodoro, index) => (
                     <div
                       key={pomodoro.id}
-                      className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                      className="flex flex-col gap-3 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface-secondary)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-500/20 text-sm font-bold text-blue-200">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--theme-control-hover)] text-sm font-bold text-[var(--theme-accent-primary)]">
                           {index + 1}
                         </span>
                         <div className="min-w-0">
-                          <p className="truncate font-semibold text-white">{localizeBilingualText(pomodoro.mode, language)}</p>
-                          <p className="text-sm text-zinc-400">{pomodoro.minutes} {t("dk odak", "min focus")}</p>
+                          <p className="truncate font-semibold text-[var(--theme-text-primary)]">{localizeBilingualText(pomodoro.mode, language)}</p>
+                          <p className="text-sm text-[var(--theme-text-secondary)]">{pomodoro.minutes} {t("dk odak", "min focus")}</p>
                         </div>
                       </div>
-                      <span className="shrink-0 text-sm font-medium text-zinc-300">
+                      <span className="shrink-0 text-sm font-medium text-[var(--theme-text-secondary)]">
                         {formatCompletedTime(pomodoro.completedAt, language)}
                       </span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.03] px-4 py-6 text-center text-sm text-zinc-400">
+                <div className="rounded-2xl border border-dashed border-[var(--theme-border)] bg-[var(--theme-surface-secondary)] px-4 py-6 text-center text-sm text-[var(--theme-text-secondary)]">
                   {t("İlk çalışma oturumunu tamamladığında burada görünecek.", "It will appear here after your first work session.")}
                 </div>
               )}
             </div>
           </section>
 
-          <section className="glass-card rounded-3xl border border-white/10 p-5 shadow-2xl sm:p-8">
+          <section className="glass-card rounded-3xl p-5 shadow-2xl sm:p-8">
             <h3 className="text-2xl font-semibold mb-4">{t("Özelleştirilebilir süreler", "Custom Durations")}</h3>
-            <p className="text-zinc-400 mb-6">{t("Kendi çalışma ve mola sürelerini gir.", "Enter your own work and break durations.")}</p>
+            <p className="text-[var(--theme-text-secondary)] mb-6">{t("Kendi çalışma ve mola sürelerini gir.", "Enter your own work and break durations.")}</p>
 
             <div className="space-y-4 mb-8">
               <label className="block">
-                <span className="text-sm text-zinc-200">{t("Çalışma süresi (dakika)", "Work duration (minutes)")}</span>
+                <span className="text-sm text-[var(--theme-text-secondary)]">{t("Çalışma süresi (dakika)", "Work duration (minutes)")}</span>
                 <input
                   type="number"
                   min="1"
                   value={customWork}
                   onChange={(e) => setCustomWork(e.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-white/10 bg-zinc-950/60 px-4 py-3 text-white outline-none focus:border-blue-400"
+                  className="mt-2 w-full rounded-2xl border border-[var(--theme-control-border)] bg-[var(--theme-select-surface)] px-4 py-3 text-[var(--theme-text-primary)] outline-none focus:border-[var(--theme-accent-primary)] focus:ring-1 focus:ring-[var(--theme-accent-primary)]"
                 />
               </label>
               <label className="block">
-                <span className="text-sm text-zinc-200">{t("Kısa mola (dakika)", "Short break (minutes)")}</span>
+                <span className="text-sm text-[var(--theme-text-secondary)]">{t("Kısa mola (dakika)", "Short break (minutes)")}</span>
                 <input
                   type="number"
                   min="1"
                   value={customShortBreak}
                   onChange={(e) => setCustomShortBreak(e.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-white/10 bg-zinc-950/60 px-4 py-3 text-white outline-none focus:border-blue-400"
+                  className="mt-2 w-full rounded-2xl border border-[var(--theme-control-border)] bg-[var(--theme-select-surface)] px-4 py-3 text-[var(--theme-text-primary)] outline-none focus:border-[var(--theme-accent-primary)] focus:ring-1 focus:ring-[var(--theme-accent-primary)]"
                 />
               </label>
               <label className="block">
-                <span className="text-sm text-zinc-200">{t("Uzun mola (dakika)", "Long break (minutes)")}</span>
+                <span className="text-sm text-[var(--theme-text-secondary)]">{t("Uzun mola (dakika)", "Long break (minutes)")}</span>
                 <input
                   type="number"
                   min="1"
                   value={customLongBreak}
                   onChange={(e) => setCustomLongBreak(e.target.value)}
-                  className="mt-2 w-full rounded-2xl border border-white/10 bg-zinc-950/60 px-4 py-3 text-white outline-none focus:border-blue-400"
+                  className="mt-2 w-full rounded-2xl border border-[var(--theme-control-border)] bg-[var(--theme-select-surface)] px-4 py-3 text-[var(--theme-text-primary)] outline-none focus:border-[var(--theme-accent-primary)] focus:ring-1 focus:ring-[var(--theme-accent-primary)]"
                 />
               </label>
             </div>
 
-            <div className="border-t border-white/10 pt-6">
+            <div className="border-t border-[var(--theme-border)] pt-6">
               <h4 className="text-lg font-semibold mb-3">{t("Ses efektleri", "Sound Effects")}</h4>
               <label className="block mb-4">
-                <span className="text-sm text-zinc-200">{t("Bildirim sesi seç", "Choose notification sound")}</span>
+                <span className="text-sm text-[var(--theme-text-secondary)]">{t("Bildirim sesi seç", "Choose notification sound")}</span>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   {Object.values(SOUND_TYPES).map((sound) => (
                     <button
@@ -873,8 +875,8 @@ function Focus() {
                       onClick={() => setSoundType(sound.key)}
                       className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
                         soundType === sound.key
-                          ? "bg-purple-500 text-white"
-                          : "bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
+                          ? "bg-[var(--theme-button)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-accent-primary)]"
+                          : "bg-[var(--theme-surface-secondary)] text-[var(--theme-text-secondary)] hover:bg-[var(--theme-control-hover)] hover:text-[var(--theme-text-primary)]"
                       }`}
                     >
                       {sound.key === "chime"
@@ -895,20 +897,20 @@ function Focus() {
                 disabled={!soundOn}
                 className={`w-full rounded-lg px-4 py-2 text-sm font-semibold transition ${
                   soundOn
-                    ? "bg-purple-500/20 text-purple-200 hover:bg-purple-500/30"
-                    : "bg-zinc-800 text-zinc-500 cursor-not-allowed"
+                    ? "bg-[var(--theme-control-hover)] text-[var(--theme-accent-secondary)] hover:bg-[var(--theme-surface-secondary)]"
+                    : "bg-[var(--theme-surface-secondary)] text-[var(--theme-text-secondary)] cursor-not-allowed"
                 }`}
               >
                 🔊 {t("Sesi test et", "Test Sound")}
               </button>
             </div>
 
-            <div className="border-t border-white/10 pt-6 mt-6">
+            <div className="border-t border-[var(--theme-border)] pt-6 mt-6">
               <h4 className="text-lg font-semibold mb-3">{t("Arka plan sesi", "Background Sound")}</h4>
 
               <div className="mb-4">
-                <span className="text-sm text-zinc-200 mb-2 block">{t("YouTube veya doğrudan ses dosyası bağlantısı", "YouTube or direct audio file URL")}</span>
-                <p className="mb-2 text-xs text-zinc-400">
+                <span className="text-sm text-[var(--theme-text-secondary)] mb-2 block">{t("YouTube veya doğrudan ses dosyası bağlantısı", "YouTube or direct audio file URL")}</span>
+                <p className="mb-2 text-xs text-[var(--theme-text-secondary)]">
                   {t(
                     "YouTube bağlantısı gizli oynatıcıda çalarken doğrudan MP3/AAC bağlantısı da kullanılabilir.",
                     "YouTube links play through a hidden player; direct MP3/AAC URLs are also supported."
@@ -918,7 +920,7 @@ function Focus() {
                   value={youtubeUrl}
                   onChange={(e) => setYoutubeUrl(e.target.value)}
                   placeholder="https://www.youtube.com/watch?v=..."
-                  className="w-full mt-2 px-4 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-white outline-none focus:border-blue-400"
+                  className="w-full mt-2 px-4 py-2 bg-[var(--theme-select-surface)] border border-[var(--theme-control-border)] rounded-lg text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-secondary)] outline-none focus:border-[var(--theme-accent-primary)] focus:ring-1 focus:ring-[var(--theme-accent-primary)]"
                 />
 
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -941,7 +943,7 @@ function Focus() {
                       setYoutubeUrl(v)
                       addNotification(t("Ses bağlantısı kaydedildi. Zamanlayıcı başlayınca çalacak.", "Audio link saved. It will play when the timer starts."), "success", 3000)
                     }}
-                    className="rounded-lg bg-blue-500 px-4 py-2 text-sm font-semibold hover:bg-blue-400"
+                    className="rounded-lg bg-[var(--theme-button)] px-4 py-2 text-sm font-semibold text-[var(--theme-text-primary)] transition hover:bg-[var(--theme-accent-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)]"
                   >
                     {t("Uygula", "Apply")}
                   </button>
@@ -949,7 +951,7 @@ function Focus() {
                   <button
                     type="button"
                     onClick={() => setYoutubeUrl("")}
-                    className="rounded-lg bg-zinc-800 px-4 py-2 text-sm font-semibold hover:bg-zinc-700"
+                    className="rounded-lg bg-[var(--theme-surface-secondary)] px-4 py-2 text-sm font-semibold text-[var(--theme-text-secondary)] transition hover:bg-[var(--theme-control-hover)] hover:text-[var(--theme-text-primary)]"
                   >
                     {t("Temizle", "Clear")}
                   </button>
@@ -977,7 +979,7 @@ function Focus() {
 
                     playAmbientSound()
                   }}
-                  className="rounded-lg bg-blue-500/20 px-4 py-2 text-sm font-semibold text-blue-200 hover:bg-blue-500/30"
+                  className="rounded-lg bg-[var(--theme-control-hover)] px-4 py-2 text-sm font-semibold text-[var(--theme-accent-primary)] transition hover:bg-[var(--theme-surface-secondary)]"
                 >
                   {t("Arka plan sesini test et", "Test Background Audio")}
                 </button>
@@ -986,16 +988,16 @@ function Focus() {
                   onClick={() => {
                     stopAmbientSound()
                   }}
-                  className="rounded-lg bg-zinc-800 px-4 py-2 text-sm font-semibold text-zinc-200 hover:bg-zinc-700"
+                  className="rounded-lg bg-[var(--theme-surface-secondary)] px-4 py-2 text-sm font-semibold text-[var(--theme-text-secondary)] transition hover:bg-[var(--theme-control-hover)] hover:text-[var(--theme-text-primary)]"
                 >
                   {t("Sesi durdur", "Stop Sound")}
                 </button>
               </div>
 
-              <label className="mt-5 block rounded-2xl border border-white/10 bg-white/5 p-4">
-                <span className="mb-3 flex items-center justify-between gap-3 text-sm text-zinc-200">
+              <label className="mt-5 block rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface-secondary)] p-4">
+                <span className="mb-3 flex items-center justify-between gap-3 text-sm text-[var(--theme-text-secondary)]">
                   <span>{t("Ses seviyesi", "Volume")}</span>
-                  <span className="rounded-full bg-zinc-900 px-3 py-1 font-semibold text-blue-200">
+                  <span className="rounded-full bg-[var(--theme-select-surface)] px-3 py-1 font-semibold text-[var(--theme-accent-primary)]">
                     {Math.round(ambientVolume * 100)}%
                   </span>
                 </span>

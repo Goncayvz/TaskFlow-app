@@ -8,6 +8,7 @@ import {
   Pie,
   Cell,
   Tooltip,
+  Legend,
   ResponsiveContainer,
   LineChart,
   Line,
@@ -188,7 +189,7 @@ function Analytics() {
   }, [stats.tasks, t])
 
   return (
-    <div className="px-4 py-6 text-white sm:p-8">
+    <div className="px-4 py-6 text-[var(--theme-text-primary)] sm:p-8">
 
       {/* PAGE TITLE */}
       <h1 className="mb-8 text-2xl font-bold sm:text-3xl">
@@ -199,8 +200,8 @@ function Analytics() {
       <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
 
         {/* TOTAL TASKS */}
-        <div className="glass-card rounded-3xl border border-white/10 bg-gradient-to-br from-blue-900 to-blue-800 p-6">
-          <h2 className="mb-2 text-sm text-zinc-300">
+        <div className="glass-card rounded-3xl p-6">
+          <h2 className="mb-2 text-sm text-[var(--theme-text-secondary)]">
             {t("Toplam görev", "Total Tasks")}
           </h2>
 
@@ -210,8 +211,8 @@ function Analytics() {
         </div>
 
         {/* COMPLETED TASKS */}
-        <div className="glass-card rounded-3xl border border-white/10 bg-gradient-to-br from-green-900 to-green-800 p-6">
-          <h2 className="mb-2 text-sm text-zinc-300">
+        <div className="glass-card rounded-3xl p-6">
+          <h2 className="mb-2 text-sm text-[var(--theme-text-secondary)]">
             {t("Tamamlanan", "Completed")}
           </h2>
 
@@ -221,8 +222,8 @@ function Analytics() {
         </div>
 
         {/* IN PROGRESS TASKS */}
-        <div className="glass-card rounded-3xl border border-white/10 bg-gradient-to-br from-purple-900 to-purple-800 p-6">
-          <h2 className="mb-2 text-sm text-zinc-300">
+        <div className="glass-card rounded-3xl p-6">
+          <h2 className="mb-2 text-sm text-[var(--theme-text-secondary)]">
             {t("Devam ediyor", "In Progress")}
           </h2>
 
@@ -232,8 +233,8 @@ function Analytics() {
         </div>
 
         {/* COMPLETION RATE */}
-        <div className="glass-card rounded-3xl border border-white/10 bg-gradient-to-br from-yellow-900 to-yellow-800 p-6">
-          <h2 className="mb-2 text-sm text-zinc-300">
+        <div className="glass-card rounded-3xl p-6">
+          <h2 className="mb-2 text-sm text-[var(--theme-text-secondary)]">
             {t("Başarı oranı", "Completion Rate")}
           </h2>
 
@@ -251,19 +252,19 @@ function Analytics() {
       <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
 
         {/* CREATED TODAY */}
-        <div className="glass-card rounded-3xl border border-white/10 bg-gradient-to-br from-cyan-900 to-cyan-800 p-6">
-          <h2 className="mb-2 text-sm text-zinc-300">
+        <div className="glass-card rounded-3xl p-6">
+          <h2 className="mb-2 text-sm text-[var(--theme-text-secondary)]">
             {t("Bugün oluşturulan görevler", "Tasks Created Today")}
           </h2>
 
-          <p className="text-3xl font-bold text-cyan-400 sm:text-4xl">
+          <p className="text-3xl font-bold text-[var(--theme-accent-primary)] sm:text-4xl">
             {stats.createdToday}
           </p>
         </div>
 
         {/* COMPLETED TODAY */}
-        <div className="glass-card rounded-3xl border border-white/10 bg-gradient-to-br from-emerald-900 to-emerald-800 p-6">
-          <h2 className="mb-2 text-sm text-zinc-300">
+        <div className="glass-card rounded-3xl p-6">
+          <h2 className="mb-2 text-sm text-[var(--theme-text-secondary)]">
             {t("Bugün tamamlanan görevler", "Tasks Completed Today")}
           </h2>
 
@@ -274,13 +275,13 @@ function Analytics() {
       </div>
 
       {/* OVERALL PROGRESS */}
-      <div className="glass-card mb-8 rounded-3xl border border-white/10 p-6">
+      <div className="glass-card mb-8 rounded-3xl p-6">
 
         <h3 className="mb-4 text-lg font-semibold">
           {t("Genel ilerleme", "Overall Progress")}
         </h3>
 
-        <div className="h-6 w-full overflow-hidden rounded-full bg-zinc-800">
+        <div className="h-6 w-full overflow-hidden rounded-full bg-[var(--theme-surface-secondary)]">
           <div
             className="h-full bg-gradient-to-r from-green-500 to-green-400 transition-all duration-500"
             style={{
@@ -289,7 +290,7 @@ function Analytics() {
           ></div>
         </div>
 
-        <p className="mt-3 text-sm text-zinc-400">
+        <p className="mt-3 text-sm text-[var(--theme-text-secondary)]">
           {t(
             `${stats.completedTasks} / ${stats.totalTasks} görev tamamlandı`,
             `${stats.completedTasks} / ${stats.totalTasks} tasks completed`
@@ -298,7 +299,7 @@ function Analytics() {
       </div>
 
       {/* PIE CHART */}
-      <div className="glass-card mb-8 rounded-3xl border border-white/10 p-5 sm:p-6">
+      <div className="glass-card mb-8 rounded-3xl p-5 sm:p-6">
 
         <h3 className="mb-4 text-lg font-semibold">
           {t("Görev dağılımı", "Task Distribution")}
@@ -312,7 +313,7 @@ function Analytics() {
                 dataKey="value"
                 nameKey="name"
                 outerRadius="70%"
-                label
+                label={{ fill: "var(--theme-text-primary)" }}
               >
                 {chartData.map((_, index) => (
                   <Cell
@@ -322,14 +323,23 @@ function Analytics() {
                 ))}
               </Pie>
 
-              <Tooltip />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "var(--theme-surface-secondary)",
+                  border: "1px solid var(--theme-border-secondary)",
+                  borderRadius: "0.75rem",
+                  color: "var(--theme-text-primary)"
+                }}
+                labelStyle={{ color: "var(--theme-text-secondary)" }}
+                itemStyle={{ color: "var(--theme-text-primary)" }}
+              />
             </PieChart>
           </ResponsiveContainer>
         </div>
       </div>
 
       {/* WEEKLY LINE CHART */}
-      <div className="glass-card mb-8 rounded-3xl border border-white/10 p-5 sm:p-6">
+      <div className="glass-card mb-8 rounded-3xl p-5 sm:p-6">
 
         <h3 className="mb-4 text-lg font-semibold">
           {t(
@@ -347,13 +357,40 @@ function Analytics() {
                 right: 12
               }}
             >
-              <CartesianGrid strokeDasharray="3 3" />
+              <CartesianGrid
+                stroke="var(--theme-border)"
+                strokeDasharray="3 3"
+              />
 
-              <XAxis dataKey="name" />
+              <XAxis
+                dataKey="name"
+                tick={{ fill: "var(--theme-text-secondary)", fontSize: 12 }}
+                axisLine={{ stroke: "var(--theme-border)" }}
+                tickLine={{ stroke: "var(--theme-border)" }}
+              />
 
-              <YAxis allowDecimals={false} />
+              <YAxis
+                allowDecimals={false}
+                tick={{ fill: "var(--theme-text-secondary)", fontSize: 12 }}
+                axisLine={{ stroke: "var(--theme-border)" }}
+                tickLine={{ stroke: "var(--theme-border)" }}
+              />
 
-              <Tooltip />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "var(--theme-surface-secondary)",
+                  border: "1px solid var(--theme-border-secondary)",
+                  borderRadius: "0.75rem",
+                  color: "var(--theme-text-primary)"
+                }}
+                labelStyle={{ color: "var(--theme-text-secondary)" }}
+                itemStyle={{ color: "var(--theme-text-primary)" }}
+                cursor={{ stroke: "var(--theme-accent-primary)" }}
+              />
+
+              <Legend
+                wrapperStyle={{ color: "var(--theme-text-secondary)" }}
+              />
 
               {/* CREATED TASKS */}
               <Line
@@ -363,7 +400,7 @@ function Analytics() {
                   "Oluşturulan görevler",
                   "Created Tasks"
                 )}
-                stroke="#3b82f6"
+                stroke="var(--theme-accent-primary)"
                 strokeWidth={3}
               />
 
@@ -385,13 +422,13 @@ function Analytics() {
       </div>
 
       {/* SUMMARY */}
-      <div className="glass-card rounded-3xl border border-white/10 p-6">
+      <div className="glass-card rounded-3xl p-6">
 
         <h3 className="mb-4 text-lg font-semibold">
           📊 {t("Özet", "Summary")}
         </h3>
 
-        <div className="space-y-3 text-zinc-300">
+        <div className="space-y-3 text-[var(--theme-text-secondary)]">
 
           {/* COMPLETION RATE */}
           <p>
@@ -450,7 +487,7 @@ function Analytics() {
               "Tasks created today:"
             )}{" "}
 
-            <span className="font-bold text-cyan-400">
+            <span className="font-bold text-[var(--theme-accent-primary)]">
               {stats.createdToday}
             </span>
           </p>

@@ -1,10 +1,31 @@
 ﻿/* eslint-disable react-refresh/only-export-components */
-import { createContext, useState, useContext, useEffect } from "react"
+import { createContext, useState, useContext, useEffect, useRef } from "react"
 import type { PropsWithChildren } from "react"
 import type { Badge } from "../data/types"
 
 type BadgeContextValue = { earnedBadges: number[]; addBadge: (badgeId: number) => boolean; checkAndAwardBadges: (completedCount: number, totalCount?: number) => Badge[]; getBadgeInfo: (badgeId: number) => Badge | undefined; getEarnedBadgesList: () => Badge[]; BADGES: Badge[] }
 const BadgeContext = createContext<BadgeContextValue | null>(null)
+
+export function normalizeEarnedBadgeIds(value: unknown): number[] {
+  if (!Array.isArray(value)) return []
+
+  return [
+    ...new Set(
+      value.filter(
+        (badgeId): badgeId is number =>
+          typeof badgeId === "number" && Number.isInteger(badgeId)
+      )
+    ),
+  ]
+}
+
+function loadEarnedBadgeIds(): number[] {
+  const saved = localStorage.getItem("earnedBadges")
+  if (!saved) return []
+
+  const parsed: unknown = JSON.parse(saved)
+  return normalizeEarnedBadgeIds(parsed)
+}
 
 export const BADGES: Badge[] = [
   {
@@ -171,79 +192,82 @@ export const BADGES: Badge[] = [
 
 export function getBadgeAwards(completedCount: number, totalCount = 0, earnedBadges: number[] = []): Badge[] {
   const earnedSet = new Set(earnedBadges)
-  const awards = [
-    ...BADGES.filter(
-      (badge) => badge.category === "completions" && completedCount >= badge.threshold && !earnedSet.has(badge.id)
-    ),
-    ...BADGES.filter((badge) => badge.category === "speed" && completedCount >= badge.threshold && !earnedSet.has(badge.id))
-  ]
+  const awards: Badge[] = []
+  const awardIfEligible = (badge: Badge) => {
+    if (earnedSet.has(badge.id)) return
+
+    earnedSet.add(badge.id)
+    awards.push(badge)
+  }
+
+  BADGES
+    .filter(
+      (badge) => badge.category === "completions" && completedCount >= badge.threshold
+    )
+    .forEach(awardIfEligible)
+
+  BADGES
+    .filter(
+      (badge) => badge.category === "speed" && completedCount >= badge.threshold
+    )
+    .forEach(awardIfEligible)
 
   const perfectBadge = BADGES.find((badge) => badge.id === 14)
-  if (totalCount > 0 && completedCount === totalCount && totalCount >= 5 && perfectBadge && !earnedSet.has(14)) {
-    awards.push(perfectBadge)
+  if (totalCount > 0 && completedCount === totalCount && totalCount >= 5 && perfectBadge) {
+    awardIfEligible(perfectBadge)
   }
 
   const creatorBadge = BADGES.find((badge) => badge.id === 12)
-  if (totalCount >= 10 && creatorBadge && !earnedSet.has(12)) {
-    awards.push(creatorBadge)
+  if (totalCount >= 10 && creatorBadge) {
+    awardIfEligible(creatorBadge)
+  }
+
+  return awards
+}
+
+export function getNewBadgeAwards(
+  completedCount: number,
+  totalCount: number,
+  earnedBadgeIds: Set<number>
+): Badge[] {
+  const awards = getBadgeAwards(
+    completedCount,
+    totalCount,
+    [...earnedBadgeIds]
+  )
+
+  for (const badge of awards) {
+    earnedBadgeIds.add(badge.id)
   }
 
   return awards
 }
 
 export function BadgeProvider({ children }: PropsWithChildren) {
-  const [earnedBadges, setEarnedBadges] = useState<number[]>(() => {
-    const saved = localStorage.getItem("earnedBadges")
-    return saved ? JSON.parse(saved) : []
-  })
+  const [earnedBadges, setEarnedBadges] = useState<number[]>(loadEarnedBadgeIds)
+  const earnedBadgeIds = useRef(new Set(earnedBadges))
 
   useEffect(() => {
     localStorage.setItem("earnedBadges", JSON.stringify(earnedBadges))
   }, [earnedBadges])
 
   function addBadge(badgeId: number) {
-    if (!earnedBadges.includes(badgeId)) {
-      setEarnedBadges((prev) => [...prev, badgeId])
-      return true
-    }
-    return false
+    if (earnedBadgeIds.current.has(badgeId)) return false
+
+    earnedBadgeIds.current.add(badgeId)
+    setEarnedBadges([...earnedBadgeIds.current])
+    return true
   }
 
   function checkAndAwardBadges(completedCount: number, totalCount = 0): Badge[] {
-    const newBadges: Badge[] = []
-    
-    // Tamamlama sayısına göre
-    BADGES
-      .filter((badge) => badge.category === "completions" && completedCount >= badge.threshold && !earnedBadges.includes(badge.id))
-      .forEach((badge) => {
-        addBadge(badge.id)
-        newBadges.push(badge)
-      })
+    const newBadges = getNewBadgeAwards(
+      completedCount,
+      totalCount,
+      earnedBadgeIds.current
+    )
 
-    // Hız rozetleri (tamamlama sayısına göre)
-    BADGES
-      .filter((badge) => badge.category === "speed" && completedCount >= badge.threshold && !earnedBadges.includes(badge.id))
-      .forEach((badge) => {
-        addBadge(badge.id)
-        newBadges.push(badge)
-      })
-
-    // Mükemmellik (100% tamamlama oranı)
-    if (totalCount > 0 && completedCount === totalCount && totalCount >= 5) {
-      const perfectBadge = BADGES.find(b => b.id === 14)
-      if (perfectBadge && !earnedBadges.includes(14)) {
-        addBadge(14)
-        newBadges.push(perfectBadge)
-      }
-    }
-
-    // İş Diyarı (10+ görev oluşturulmuş)
-    if (totalCount >= 10) {
-      const creatorBadge = BADGES.find(b => b.id === 12)
-      if (creatorBadge && !earnedBadges.includes(12)) {
-        addBadge(12)
-        newBadges.push(creatorBadge)
-      }
+    if (newBadges.length > 0) {
+      setEarnedBadges([...earnedBadgeIds.current])
     }
 
     return newBadges

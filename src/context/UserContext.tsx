@@ -2,6 +2,7 @@
 import { createContext, useState, useContext, useEffect } from "react"
 import type { PropsWithChildren } from "react"
 import type { User } from "../data/types"
+import { persistUserProfile } from "../utils/userStorage"
 
 const defaultUser: User = {
   name: "Kullanıcı (User)", email: "user@example.com", phone: "+90 XXX XXXX",
@@ -42,8 +43,17 @@ const UserContext = createContext<UserContextValue | null>(null)
 
 export function UserProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState<User>(getStoredUser)
-  useEffect(() => { localStorage.setItem("user", JSON.stringify(user)) }, [user])
-  function updateUser(updatedData: Partial<User>) { setUser((prev) => ({ ...prev, ...updatedData })) }
+  useEffect(() => {
+    try {
+      localStorage.setItem("user", JSON.stringify(user))
+    } catch (error) {
+      console.error("Unable to persist user profile", error)
+    }
+  }, [user])
+  function updateUser(updatedData: Partial<User>) {
+    const updatedUser = persistUserProfile(user, updatedData, localStorage)
+    setUser(updatedUser)
+  }
   return <UserContext.Provider value={{ user, updateUser }}>{children}</UserContext.Provider>
 }
 export function useUser() {

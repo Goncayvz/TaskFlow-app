@@ -6,6 +6,7 @@ import { BadgeProvider } from "./context/BadgeContext";
 import { NotificationProvider } from "./context/NotificationContext";
 import { LanguageProvider } from "./context/LanguageContext";
 import { ProgressionProvider } from "./context/ProgressionContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import MainLayout from "./layouts/MainLayout";
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -23,21 +24,23 @@ function App() {
         <BadgeProvider>
           <NotificationProvider>
             <ProgressionProvider>
-              <BrowserRouter>
-                <Suspense fallback={<div>Sayfa yükleniyor...</div>}>
-                  <Routes>
-                    <Route path="/" element={<MainLayout />}>
-                      <Route index element={<Dashboard />} />
-                      <Route path="tasks" element={<Tasks />} />
-                      <Route path="focus" element={<Focus />} />
-                      <Route path="analytics" element={<Analytics />} />
-                      <Route path="profile" element={<Profile />} />
-                      <Route path="badges" element={<Badges />} />
-                      <Route path="store" element={<Store />} />
-                    </Route>
-                  </Routes>
-                </Suspense>
-              </BrowserRouter>
+              <ThemeProvider>
+                <BrowserRouter>
+                  <Suspense fallback={<div>Sayfa yükleniyor...</div>}>
+                    <Routes>
+                      <Route path="/" element={<MainLayout />}>
+                        <Route index element={<Dashboard />} />
+                        <Route path="tasks" element={<Tasks />} />
+                        <Route path="focus" element={<Focus />} />
+                        <Route path="analytics" element={<Analytics />} />
+                        <Route path="profile" element={<Profile />} />
+                        <Route path="badges" element={<Badges />} />
+                        <Route path="store" element={<Store />} />
+                      </Route>
+                    </Routes>
+                  </Suspense>
+                </BrowserRouter>
+              </ThemeProvider>
             </ProgressionProvider>
           </NotificationProvider>
         </BadgeProvider>

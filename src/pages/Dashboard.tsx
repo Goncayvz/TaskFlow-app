@@ -198,37 +198,37 @@ function Dashboard() {
   }
 
   return (
-    <div className="relative flex-1 overflow-hidden bg-transparent px-4 py-6 sm:p-8">
+    <div className="task-area-atmosphere relative flex-1 overflow-hidden bg-transparent px-4 py-6 sm:p-8">
       <div className="relative z-10">
         <Header />
         <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="glass-card rounded-2xl border border-white/10 p-5">
+        <div className="glass-card rounded-2xl border border-[var(--theme-border)] p-5">
         <div className="text-3xl mb-2">🔥</div>
-        <p className="text-sm text-zinc-400">
+        <p className="text-sm text-[var(--theme-text-secondary)]">
           {t("Mevcut Çalışma Serisi", "Current Work Streak")}
         </p>
         <p className="text-3xl font-bold mt-2">
           {currentStreak} {t("gün", "days")}
         </p>
         </div>
-        <div className="glass-card rounded-2xl border border-white/10 p-5">
+        <div className="glass-card rounded-2xl border border-[var(--theme-border)] p-5">
         <div className="text-3xl mb-2">🏆</div>
-        <p className="text-sm text-zinc-400">
+        <p className="text-sm text-[var(--theme-text-secondary)]">
           {t("En Uzun Çalışma Serisi", "Longest Work Streak")}
         </p>
         <p className="text-3xl font-bold mt-2">
           {longestStreak} {t("gün", "days")}
         </p>
           </div>
-          <div className="glass-card rounded-2xl border border-white/10 p-5">
+          <div className="glass-card rounded-2xl border border-[var(--theme-border)] p-5">
             <div className="mb-2 text-3xl">⭐</div>
-            <p className="text-sm text-zinc-400">
+            <p className="text-sm text-[var(--theme-text-secondary)]">
               {t("Toplam kazanılan XP", "Total XP Earned")}
             </p>
             <p className="mt-2 text-3xl font-bold">{totalEarnedXp} XP</p>
-            <p className="mt-2 text-sm text-zinc-400">
+            <p className="mt-2 text-sm text-[var(--theme-text-secondary)]">
               {t("Kullanılabilir", "Available")}:{" "}
-              <span className="font-semibold text-white">{availableXp} XP</span>
+              <span className="font-semibold text-[var(--theme-text-primary)]">{availableXp} XP</span>
             </p>
           </div>
         </div>
@@ -236,18 +236,18 @@ function Dashboard() {
         <div className="absolute inset-0 -z-10 bg-transparent" aria-hidden="true" />
 
 
-        <div className="mb-8 flex flex-col gap-4 rounded-3xl border border-white/10 p-5 glass-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="mb-8 flex flex-col gap-4 rounded-3xl border border-[var(--theme-border)] p-5 glass-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <h3 className="text-xl font-semibold">{t("Yeni görev ekle", "Add New Task")}</h3>
           <button
             type="button"
             onClick={openCreateTaskModal}
-            className="min-h-10 w-full rounded-lg bg-blue-500 px-6 py-2 sm:w-auto"
+            className="min-h-10 w-full rounded-lg bg-[var(--theme-button)] px-6 py-2 text-[var(--theme-text-primary)] transition hover:bg-[var(--theme-accent-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)] sm:w-auto"
           >
             {t("Görev ekle", "Add Task")}
           </button>
           </div>
 
-        <div className="mb-8 glass-card rounded-3xl border border-white/10 p-5 sm:p-6">
+        <div className="mb-8 glass-card rounded-3xl border border-[var(--theme-border)] p-5 sm:p-6">
           <h3 className="mb-4 text-xl font-semibold">{t("Alt görev ekle", "Add Subtask")}</h3>
 
           <div className="flex flex-col gap-4 sm:flex-row">
@@ -257,7 +257,7 @@ function Dashboard() {
                 setSelectedTaskId(event.target.value ? Number(event.target.value) : null)
               }
               aria-label={t("Ana görev seçin", "Select a parent task")}
-              className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white"
+              className="min-w-0 flex-1 rounded-lg border border-[var(--theme-control-border)] bg-[var(--theme-select-surface)] px-4 py-2 text-[var(--theme-text-primary)] outline-none focus:border-[var(--theme-accent-primary)] focus:ring-1 focus:ring-[var(--theme-accent-primary)]"
             >
               <option value="">{t("Ana görev seçin", "Select a parent task")}</option>
               {tasks.map((task) => (
@@ -272,39 +272,50 @@ function Dashboard() {
               value={newSubtaskTitle}
               onChange={(event) => setNewSubtaskTitle(event.target.value)}
               placeholder={t("Alt görev başlığı", "Subtask title")}
-              className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white"
+              className="min-w-0 flex-1 rounded-lg border border-[var(--theme-control-border)] bg-[var(--theme-select-surface)] px-4 py-2 text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-secondary)] outline-none focus:border-[var(--theme-accent-primary)] focus:ring-1 focus:ring-[var(--theme-accent-primary)]"
             />
 
             <button
               type="button"
               onClick={addSubtask}
               disabled={selectedTaskId === null || !newSubtaskTitle.trim()}
-              className="min-h-10 w-full rounded-lg bg-blue-500 px-6 py-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+              className="min-h-10 w-full rounded-lg bg-[var(--theme-button)] px-6 py-2 text-[var(--theme-text-primary)] transition hover:bg-[var(--theme-accent-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               {t("Alt görev ekle", "Add Subtask")}
             </button>
           </div>
         </div>
 
-        <div className="mb-8 glass-card p-5 sm:p-6 rounded-3xl border border-white/10">
+        <div className="mb-8 glass-card p-5 sm:p-6 rounded-3xl border border-[var(--theme-border)]">
           <h3 className="text-xl font-semibold mb-4">{t("Görevleri filtrele", "Filter Tasks")}</h3>
           <div className="flex flex-wrap gap-3">
             <button
               onClick={() => setFilter("all")}
-              className={`px-4 py-2 rounded-lg ${filter === "all" ? "bg-blue-500" : "bg-zinc-700"}`}
+              className={`rounded-lg px-4 py-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)] ${
+                filter === "all"
+                  ? "bg-[var(--theme-button)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-accent-primary)]"
+                  : "bg-[var(--theme-surface-secondary)] text-[var(--theme-text-secondary)] hover:bg-[var(--theme-control-hover)] hover:text-[var(--theme-text-primary)]"
+              }`}
             >
               {t("Tümü", "All")}
             </button>
             <button
               onClick={() => setFilter("completed")}
-              className={`px-4 py-2 rounded-lg ${filter === "completed" ? "bg-blue-500" : "bg-zinc-700"}`}
+              className={`rounded-lg px-4 py-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)] ${
+                filter === "completed"
+                  ? "bg-[var(--theme-button)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-accent-primary)]"
+                  : "bg-[var(--theme-surface-secondary)] text-[var(--theme-text-secondary)] hover:bg-[var(--theme-control-hover)] hover:text-[var(--theme-text-primary)]"
+              }`}
             >
               {t("Tamamlandı", "Completed")}
             </button>
             <button
               onClick={() => setFilter("in progress")}
-              className={`px-4 py-2 rounded-lg ${filter === "in progress" ? "bg-blue-500" : "bg-zinc-700"
-                }`}
+              className={`rounded-lg px-4 py-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)] ${
+                filter === "in progress"
+                  ? "bg-[var(--theme-button)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-accent-primary)]"
+                  : "bg-[var(--theme-surface-secondary)] text-[var(--theme-text-secondary)] hover:bg-[var(--theme-control-hover)] hover:text-[var(--theme-text-primary)]"
+              }`}
             >
               {t("Devam ediyor", "In Progress")}
             </button>

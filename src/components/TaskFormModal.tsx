@@ -142,7 +142,7 @@ function TaskFormModal({
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 px-4 py-6"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[var(--theme-overlay)] px-4 py-6"
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget) onClose();
             }}
@@ -151,7 +151,7 @@ function TaskFormModal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="task-form-title"
-                className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-zinc-900 p-5 sm:p-6"
+                className="glass-panel max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl p-5 text-[var(--theme-text-primary)] sm:p-6"
             >
                 <h2 id="task-form-title" className="mb-5 text-xl font-semibold">
                     {mode === "create"
@@ -160,7 +160,7 @@ function TaskFormModal({
                 </h2>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
-                    <label className="block text-sm text-zinc-300">
+                    <label className="block text-sm text-[var(--theme-text-secondary)]">
                         {t("Görev başlığı", "Task Title")}
                         <input
                             autoFocus
@@ -168,11 +168,11 @@ function TaskFormModal({
                             type="text"
                             value={title}
                             onChange={(event) => setTitle(event.target.value)}
-                            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white"
+                            className="mt-1 w-full rounded-lg border border-[var(--theme-control-border)] bg-[var(--theme-select-surface)] px-4 py-2 text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-secondary)] outline-none focus:border-[var(--theme-accent-primary)] focus:ring-1 focus:ring-[var(--theme-accent-primary)]"
                         />
                     </label>
 
-                    <label className="block text-sm text-zinc-300">
+                    <label className="block text-sm text-[var(--theme-text-secondary)]">
                         {t("Açıklama", "Description")}
                         <textarea
                             rows={3}
@@ -180,11 +180,11 @@ function TaskFormModal({
                             onChange={(event) =>
                                 setDescription(event.target.value)
                             }
-                            className="mt-1 w-full resize-y rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white"
+                            className="mt-1 w-full resize-y rounded-lg border border-[var(--theme-control-border)] bg-[var(--theme-select-surface)] px-4 py-2 text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-secondary)] outline-none focus:border-[var(--theme-accent-primary)] focus:ring-1 focus:ring-[var(--theme-accent-primary)]"
                         />
                     </label>
 
-                    <label className="block text-sm text-zinc-300">
+                    <label className="block text-sm text-[var(--theme-text-secondary)]">
                         {t("Deadline", "Deadline")}
                         <input
                             type="date"
@@ -192,12 +192,12 @@ function TaskFormModal({
                             onChange={(event) =>
                                 setDeadlineDate(event.target.value)
                             }
-                            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white"
+                            className="mt-1 w-full rounded-lg border border-[var(--theme-control-border)] bg-[var(--theme-select-surface)] px-4 py-2 text-[var(--theme-text-primary)] outline-none focus:border-[var(--theme-accent-primary)] focus:ring-1 focus:ring-[var(--theme-accent-primary)]"
                         />
                     </label>
 
                     <section>
-                        <h3 className="mb-2 text-sm font-medium text-zinc-300">
+                        <h3 className="mb-2 text-sm font-medium text-[var(--theme-text-secondary)]">
                             {t("Alt görevler", "Subtasks")}
                         </h3>
                         <div className="flex flex-col gap-2 sm:flex-row">
@@ -217,13 +217,13 @@ function TaskFormModal({
                                     "Alt görev başlığı",
                                     "Subtask title"
                                 )}
-                                className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white"
+                                className="min-w-0 flex-1 rounded-lg border border-[var(--theme-control-border)] bg-[var(--theme-select-surface)] px-4 py-2 text-[var(--theme-text-primary)] placeholder:text-[var(--theme-text-secondary)] outline-none focus:border-[var(--theme-accent-primary)] focus:ring-1 focus:ring-[var(--theme-accent-primary)]"
                             />
                             <button
                                 type="button"
                                 onClick={addSubtask}
                                 disabled={!newSubtaskTitle.trim()}
-                                className="min-h-10 rounded-lg bg-blue-500 px-4 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-50"
+                                className="min-h-10 rounded-lg bg-[var(--theme-button)] px-4 py-2 font-medium text-[var(--theme-text-primary)] transition hover:bg-[var(--theme-accent-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)] disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {t("Alt görev ekle", "Add Subtask")}
                             </button>
@@ -233,7 +233,7 @@ function TaskFormModal({
                                 {subtasks.map((subtask) => (
                                     <li
                                         key={subtask.id}
-                                        className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2"
+                                        className="flex items-center gap-2 rounded-lg border border-[var(--theme-border)] bg-[var(--theme-surface-primary)] px-3 py-2"
                                     >
                                         <input
                                             type="checkbox"
@@ -245,13 +245,13 @@ function TaskFormModal({
                                                 "Alt görevi tamamlandı olarak işaretle",
                                                 "Mark subtask as completed"
                                             )}
-                                            className="accent-blue-500"
+                                            className="accent-[var(--theme-accent-primary)]"
                                         />
                                         <span
                                             className={`min-w-0 flex-1 break-words text-sm ${
                                                 subtask.completed
-                                                    ? "text-zinc-500 line-through"
-                                                    : "text-zinc-200"
+                                                    ? "text-[var(--theme-text-secondary)] line-through"
+                                                    : "text-[var(--theme-text-primary)]"
                                             }`}
                                         >
                                             {subtask.title}
@@ -276,7 +276,7 @@ function TaskFormModal({
                     </section>
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <label className="block text-sm text-zinc-300">
+                        <label className="block text-sm text-[var(--theme-text-secondary)]">
                             {t("Öncelik", "Priority")}
                             <select
                                 value={priority}
@@ -285,7 +285,7 @@ function TaskFormModal({
                                         setPriority(event.target.value);
                                     }
                                 }}
-                                className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-white"
+                                className="mt-1 w-full rounded-lg border border-[var(--theme-control-border)] bg-[var(--theme-select-surface)] px-3 py-2 text-[var(--theme-text-primary)] outline-none focus:border-[var(--theme-accent-primary)] focus:ring-1 focus:ring-[var(--theme-accent-primary)]"
                             >
                                 <option value="low">
                                     {t("Düşük", "Low")}
@@ -300,7 +300,7 @@ function TaskFormModal({
                         </label>
 
                         <fieldset className="sm:col-span-2">
-                            <legend className="mb-2 text-sm text-zinc-300">
+                            <legend className="mb-2 text-sm text-[var(--theme-text-secondary)]">
                                 {t("Kart rengi", "Card color")}
                             </legend>
                             <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -313,16 +313,16 @@ function TaskFormModal({
                                             aria-label={t(option.nameTr, option.nameEn)}
                                             aria-pressed={isSelected}
                                             onClick={() => setCardColor(option.value)}
-                                            className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border px-2 py-2 text-center text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 ${
+                                            className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border px-2 py-2 text-center text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)] ${
                                                 isSelected
-                                                    ? "border-violet-300 bg-violet-500/10 text-white"
-                                                    : "border-white/10 text-zinc-300 hover:bg-white/5"
+                                                    ? "border-[var(--theme-accent-primary)] bg-[var(--theme-control-hover)] text-[var(--theme-text-primary)]"
+                                                    : "border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:bg-[var(--theme-control-hover)]"
                                             }`}
                                         >
                                             <span
                                                 className={`relative flex h-9 w-9 items-center justify-center rounded-full border-2 shadow-sm ${
                                                     isSelected
-                                                        ? "border-violet-500 ring-2 ring-violet-300 ring-offset-2 ring-offset-zinc-900"
+                                                        ? "border-[var(--theme-accent-primary)] ring-2 ring-[var(--theme-accent-primary)] ring-offset-2 ring-offset-[var(--theme-select-surface)]"
                                                         : "border-white/70"
                                                 }`}
                                                 style={{ backgroundColor: option.swatch }}
@@ -348,7 +348,7 @@ function TaskFormModal({
                         </fieldset>
 
                         <fieldset className="sm:col-span-2">
-                            <legend className="mb-2 text-sm text-zinc-300">
+                            <legend className="mb-2 text-sm text-[var(--theme-text-secondary)]">
                                 {t("Kâğıt görünümü", "Paper appearance")}
                             </legend>
                             <div className="grid grid-cols-3 gap-3">
@@ -360,10 +360,10 @@ function TaskFormModal({
                                             type="button"
                                             aria-pressed={isSelected}
                                             onClick={() => setCardView(option.value)}
-                                            className={`rounded-xl border p-2 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 ${
+                                            className={`rounded-xl border p-2 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)] ${
                                                 isSelected
-                                                    ? "border-violet-300 bg-violet-500/10 text-white"
-                                                    : "border-white/10 text-zinc-300 hover:bg-white/5"
+                                                    ? "border-[var(--theme-accent-primary)] bg-[var(--theme-control-hover)] text-[var(--theme-text-primary)]"
+                                                    : "border-[var(--theme-border)] text-[var(--theme-text-secondary)] hover:bg-[var(--theme-control-hover)]"
                                             }`}
                                         >
                                             <span
@@ -379,31 +379,31 @@ function TaskFormModal({
                             </div>
                         </fieldset>
 
-                        <label className="flex min-h-10 items-center gap-3 self-end rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-zinc-200">
+                        <label className="flex min-h-10 items-center gap-3 self-end rounded-lg border border-[var(--theme-border)] bg-[var(--theme-surface-primary)] px-3 py-2 text-sm text-[var(--theme-text-primary)]">
                             <input
                                 type="checkbox"
                                 checked={isPinned}
                                 onChange={(event) =>
                                     setIsPinned(event.target.checked)
                                 }
-                                className="accent-blue-500"
+                                className="accent-[var(--theme-accent-primary)]"
                             />
                             {t("Görevi sabitle", "Pin task")}
                         </label>
                     </div>
 
-                    <div className="flex flex-col-reverse gap-2 border-t border-white/10 pt-4 sm:flex-row sm:justify-end">
+                    <div className="flex flex-col-reverse gap-2 border-t border-[var(--theme-border)] pt-4 sm:flex-row sm:justify-end">
                         <button
                             type="button"
                             onClick={onClose}
-                            className="min-h-10 rounded-lg border border-white/10 px-4 py-2 text-zinc-200 hover:bg-white/5"
+                            className="min-h-10 rounded-lg border border-[var(--theme-border)] px-4 py-2 text-[var(--theme-text-secondary)] transition hover:bg-[var(--theme-control-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)]"
                         >
                             {t("İptal", "Cancel")}
                         </button>
                         <button
                             type="submit"
                             disabled={!title.trim()}
-                            className="min-h-10 rounded-lg bg-blue-500 px-4 py-2 font-medium text-white hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="min-h-10 rounded-lg bg-[var(--theme-button)] px-4 py-2 font-medium text-[var(--theme-text-primary)] transition hover:bg-[var(--theme-accent-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)] disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {t("Kaydet", "Save")}
                         </button>

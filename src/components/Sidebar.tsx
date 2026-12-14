@@ -55,15 +55,15 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
           className="h-10 w-10 shrink-0 rounded-full object-cover"
         />
       ) : (
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-500/20 text-2xl">
+        <div className="app-sidebar-avatar flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-2xl">
           {user.avatar}
         </div>
       )}
 
       {!collapsed && (
         <div className="min-w-0 max-w-[180px] overflow-hidden">
-          <p className="truncate font-semibold text-white">{user.name}</p>
-          <p className="text-xs text-zinc-400 truncate">{user.email}</p>
+          <p className="app-sidebar-user-name truncate font-semibold">{user.name}</p>
+          <p className="app-sidebar-muted truncate text-xs">{user.email}</p>
         </div>
       )}
     </div>
@@ -74,14 +74,14 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       {mobileOpen && (
         <button
           type="button"
-          className="sm:hidden fixed inset-0 z-40 bg-black/50"
+          className="app-sidebar-overlay fixed inset-0 z-40 sm:hidden"
           aria-label={t("Menüyü kapat", "Close menu")}
           onClick={() => onClose?.()}
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 bg-zinc-900 border-r border-zinc-800 p-3 flex flex-col transition-transform duration-300 w-72 max-w-[85vw] ${
+        className={`app-sidebar fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r p-3 transition-transform duration-300 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         } sm:translate-x-0 sm:static sm:z-auto sm:h-screen sm:w-auto ${
           collapsed ? "sm:w-20" : "sm:w-72"
@@ -89,9 +89,9 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       >
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            {collapsed && <div className="text-xl font-bold text-blue-500">TF</div>}
+            {collapsed && <div className="app-brand text-xl font-bold">TF</div>}
             {!collapsed && (
-              <h1 className="text-2xl font-bold text-blue-500">TaskFlow</h1>
+              <h1 className="app-brand text-2xl font-bold">TaskFlow</h1>
             )}
           </div>
 
@@ -99,7 +99,7 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
             <button
               type="button"
               onClick={() => onClose?.()}
-              className="sm:hidden text-sm text-zinc-300 px-2 py-1 rounded-full border border-zinc-700 hover:bg-zinc-800"
+              className="app-sidebar-control rounded-full border px-2 py-1 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:hidden"
               title={t("Menüyü kapat", "Close menu")}
             >
               ✕
@@ -108,7 +108,7 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
             <button
               type="button"
               onClick={() => setCollapsed((prev) => !prev)}
-              className="hidden sm:inline-flex text-sm text-zinc-400 px-2 py-1 rounded-full border border-zinc-700 hover:bg-zinc-800"
+              className="app-sidebar-control hidden rounded-full border px-2 py-1 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:inline-flex"
               title={collapsed ? t("Menüyü aç", "Open menu") : t("Menüyü kapat", "Close menu")}
             >
               {collapsed ? "➡" : "⬅"}
@@ -117,28 +117,28 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
         </div>
 
         <div
-          className={`mb-6 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-800 transition-all duration-300 ${
+          className={`app-sidebar-profile mb-6 overflow-hidden rounded-xl border transition-all duration-300 ${
             collapsed ? "max-h-[58px] p-2" : profileOpen ? "max-h-[240px] p-3" : "max-h-[58px] p-2"
           }`}
         >
           <button
             type="button"
             onClick={() => setProfileOpen((prev) => !prev)}
-            className={`flex w-full min-w-0 items-center text-left ${collapsed ? "justify-center" : ""}`}
+            className={`app-sidebar-user-toggle flex w-full min-w-0 items-center text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${collapsed ? "justify-center" : ""}`}
           >
             {profileContent}
           </button>
 
           {!collapsed && profileOpen && (
-            <div className="mt-4 text-sm text-zinc-300">
+            <div className="app-sidebar-tertiary mt-4 text-sm">
               <div className="flex min-w-0 flex-col gap-3">
-                <p className="break-words leading-5 text-zinc-300">
+                <p className="break-words leading-5">
                   {user.jobTitle || t("Görev tutkunu", "Task enthusiast")}
                 </p>
                 <NavLink
                   to="/profile"
                   onClick={() => onClose?.()}
-                  className="inline-flex min-h-10 w-full items-center justify-center rounded-lg border border-blue-400/30 bg-blue-500/10 px-3 py-2 font-medium text-blue-200 transition hover:border-blue-300 hover:bg-blue-500/20"
+                  className="app-sidebar-profile-link inline-flex min-h-10 w-full items-center justify-center rounded-lg border px-3 py-2 font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   {t("Profili aç", "Open profile")}
                 </NavLink>
@@ -153,21 +153,15 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
               key={item.to}
               to={item.to}
               onClick={() => onClose?.()}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3 py-2 transition ${
-                  isActive
-                    ? "bg-blue-500 text-white"
-                    : "text-zinc-300 hover:text-blue-400 hover:bg-zinc-800"
-                }`
-              }
+              className="app-sidebar-nav-link flex items-center gap-3 rounded-xl px-3 py-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               title={item.label}
             >
-              <span className="text-lg">{item.icon}</span>
+              <span className="app-sidebar-nav-icon text-lg">{item.icon}</span>
               {!collapsed && <span>{item.label}</span>}
 
               {item.to === "/badges" && badgeCount > 0 && !collapsed && (
                 <span
-                  className="ml-auto bg-yellow-500 text-black text-xs font-bold px-2 py-1 rounded-full select-none"
+                  className="app-sidebar-badge ml-auto select-none rounded-full px-2 py-1 text-xs font-bold"
                   aria-label={`${t("Rozet sayısı", "Badge count")}: ${badgeCount}`}
                   title={`${t("Rozet sayısı", "Badge count")}: ${badgeCount}`}
                 >
@@ -177,7 +171,7 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
 
               {item.to === "/badges" && badgeCount > 0 && collapsed && (
                 <span
-                  className="ml-auto bg-yellow-500 text-black text-[10px] font-bold px-2 py-1 rounded-full select-none"
+                  className="app-sidebar-badge ml-auto select-none rounded-full px-2 py-1 text-[10px] font-bold"
                   aria-label={`${t("Rozet sayısı", "Badge count")}: ${badgeCount}`}
                   title={`${t("Rozet sayısı", "Badge count")}: ${badgeCount}`}
                 >
@@ -188,7 +182,7 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
           ))}
 
           {!collapsed && (
-            <label className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-zinc-800 px-3 py-2 text-sm text-zinc-300">
+            <label className="app-sidebar-language mt-3 flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-sm">
               <span>{t("Dil", "Language")}</span>
               <select
                 value={language}
@@ -199,7 +193,7 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
                   }
                 }}
                 aria-label={t("Dil seçin", "Choose language")}
-                className="rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1 text-white"
+                className="app-sidebar-language-select rounded-lg border px-2 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 <option value="tr">Türkçe</option>
                 <option value="en">English</option>

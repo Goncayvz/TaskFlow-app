@@ -1,14 +1,29 @@
-﻿import { describe, expect, it } from "vitest"
+﻿import { describe, expect, it, vi } from "vitest"
 import type { Notification } from "../data/types"
 import { clearNotificationsList, createNotification, removeNotificationById } from "./NotificationContext"
 
 describe("notification helpers", () => {
   it("creates a notification with defaults", () => {
-    expect(createNotification("Kaydedildi", undefined, 123)).toEqual({
-      id: 123,
+    const notification = createNotification("Kaydedildi")
+
+    expect(notification).toMatchObject({
       message: "Kaydedildi",
       type: "info"
     })
+    expect(typeof notification.id).toBe("number")
+  })
+
+  it("creates unique IDs for notifications added during the same millisecond", () => {
+    const nowSpy = vi.spyOn(Date, "now").mockReturnValue(500)
+
+    try {
+      const first = createNotification("İlk bildirim")
+      const second = createNotification("İkinci bildirim")
+
+      expect(second.id).toBe(first.id + 1)
+    } finally {
+      nowSpy.mockRestore()
+    }
   })
 
   it("removes a notification by id without mutating the original list", () => {

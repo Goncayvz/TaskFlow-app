@@ -1,20 +1,18 @@
 .focus-page {
-  background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.14), transparent 32%),
-    radial-gradient(circle at right, rgba(59, 130, 246, 0.16), transparent 22%),
-    radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.12), transparent 26%),
-    linear-gradient(180deg, rgba(15, 23, 42, 1) 0%, rgba(15, 23, 42, 0.96) 100%);
+  background: transparent;
+  color: var(--theme-text-primary);
 }
 
 .focus-page--work {
-  background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.16), transparent 30%),
-    radial-gradient(circle at 85% 15%, rgba(59, 130, 246, 0.14), transparent 22%),
-    linear-gradient(180deg, rgba(10, 25, 60, 1), rgba(15, 23, 42, 0.96));
+  background:
+    radial-gradient(circle at top left, color-mix(in srgb, var(--theme-accent-primary) 12%, transparent), transparent 30%),
+    radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--theme-accent-primary) 8%, transparent), transparent 22%);
 }
 
 .focus-page--break {
-  background: radial-gradient(circle at top left, rgba(34, 197, 94, 0.16), transparent 28%),
-    radial-gradient(circle at 85% 15%, rgba(34, 211, 238, 0.12), transparent 22%),
-    linear-gradient(180deg, rgba(6, 34, 42, 1), rgba(8, 37, 43, 0.98));
+  background:
+    radial-gradient(circle at top left, color-mix(in srgb, var(--theme-accent-secondary) 12%, transparent), transparent 28%),
+    radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--theme-accent-primary) 7%, transparent), transparent 22%);
 }
 
 .focus-wave {
@@ -32,7 +30,7 @@
   left: -80px;
   width: 420px;
   height: 420px;
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.45), transparent 55%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--theme-accent-primary) 45%, transparent), transparent 55%);
   animation: floatWave 18s ease-in-out infinite;
 }
 
@@ -41,7 +39,7 @@
   right: -120px;
   width: 520px;
   height: 520px;
-  background: radial-gradient(circle, rgba(16, 185, 129, 0.28), transparent 50%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--theme-accent-secondary) 28%, transparent), transparent 50%);
   animation: floatWave 14s ease-in-out infinite reverse;
 }
 
@@ -58,13 +56,15 @@
 }
 
 .focus-mode-animation--work {
-  background: radial-gradient(circle at 20% 10%, rgba(34, 211, 238, 0.18), transparent 22%),
-    radial-gradient(circle at 80% 20%, rgba(14, 165, 233, 0.14), transparent 24%);
+  background:
+    radial-gradient(circle at 20% 10%, color-mix(in srgb, var(--theme-accent-primary) 18%, transparent), transparent 22%),
+    radial-gradient(circle at 80% 20%, color-mix(in srgb, var(--theme-accent-primary) 14%, transparent), transparent 24%);
 }
 
 .focus-mode-animation--break {
-  background: radial-gradient(circle at 60% 10%, rgba(52, 211, 153, 0.16), transparent 22%),
-    radial-gradient(circle at 25% 90%, rgba(16, 185, 129, 0.12), transparent 24%);
+  background:
+    radial-gradient(circle at 60% 10%, color-mix(in srgb, var(--theme-accent-secondary) 16%, transparent), transparent 22%),
+    radial-gradient(circle at 25% 90%, color-mix(in srgb, var(--theme-accent-secondary) 12%, transparent), transparent 24%);
 }
 
 .focus-mode-dot,
@@ -79,7 +79,7 @@
   height: 140px;
   top: 12%;
   left: 8%;
-  background: rgba(56, 189, 248, 0.22);
+  background: color-mix(in srgb, var(--theme-accent-primary) 22%, transparent);
   animation: slowPulse 14s ease-in-out infinite;
 }
 
@@ -88,16 +88,16 @@
   height: 180px;
   bottom: 10%;
   right: 6%;
-  background: rgba(59, 130, 246, 0.16);
+  background: color-mix(in srgb, var(--theme-accent-primary) 16%, transparent);
   animation: slowPulse 18s ease-in-out infinite;
 }
 
 .focus-mode-animation--break .focus-mode-dot {
-  background: rgba(16, 185, 129, 0.22);
+  background: color-mix(in srgb, var(--theme-accent-secondary) 22%, transparent);
 }
 
 .focus-mode-animation--break .focus-mode-dot--secondary {
-  background: rgba(52, 211, 153, 0.18);
+  background: color-mix(in srgb, var(--theme-accent-secondary) 18%, transparent);
 }
 
 @keyframes slowPulse {
@@ -112,10 +112,30 @@
 .focus-timer-card {
   min-height: 300px;
   border-radius: 2rem;
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--theme-surface-primary);
+  border: 1px solid var(--theme-border);
   display: grid;
   place-items: center;
+}
+
+.focus-session-badge--work {
+  background: color-mix(in srgb, var(--theme-accent-primary) 20%, transparent);
+  color: var(--theme-accent-primary);
+}
+
+.focus-session-badge--break {
+  background: color-mix(in srgb, var(--theme-accent-secondary) 20%, transparent);
+  color: var(--theme-accent-secondary);
+}
+
+.focus-save-button {
+  border-color: color-mix(in srgb, var(--theme-accent-secondary) 60%, transparent);
+  background: color-mix(in srgb, var(--theme-accent-secondary) 10%, transparent);
+  color: var(--theme-accent-secondary);
+}
+
+.focus-save-button:hover {
+  background: color-mix(in srgb, var(--theme-accent-secondary) 20%, transparent);
 }
 
 .focus-timer-card--warning {
@@ -127,8 +147,12 @@
   height: min(320px, 92vw);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
-  border: 1px solid rgba(59, 130, 246, 0.24);
-  background: linear-gradient(180deg, rgba(59, 130, 246, 0.08), rgba(15, 23, 42, 0.5));
+  border: 1px solid color-mix(in srgb, var(--theme-accent-primary) 24%, var(--theme-border));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--theme-accent-primary) 8%, transparent),
+    var(--theme-surface-secondary)
+  );
   display: grid;
   place-items: center;
   position: relative;
@@ -140,7 +164,7 @@
   position: absolute;
   inset: 14px;
   border-radius: 50%;
-  background: rgba(15, 23, 42, 0.75);
+  background: color-mix(in srgb, var(--theme-surface-secondary) 88%, var(--app-background-color));
 }
 
 .focus-timer-ring::after {
@@ -150,24 +174,28 @@
   border-radius: 50%;
   opacity: 0.9;
   background:
-    radial-gradient(circle at 50% 2%, rgba(56, 189, 248, 0.95), rgba(56, 189, 248, 0.0) 42%),
-    radial-gradient(circle at 18% 75%, rgba(59, 130, 246, 0.40), rgba(59, 130, 246, 0.0) 45%),
-    radial-gradient(circle at 82% 75%, rgba(14, 165, 233, 0.35), rgba(14, 165, 233, 0.0) 45%);
+    radial-gradient(circle at 50% 2%, color-mix(in srgb, var(--theme-accent-primary) 95%, transparent), transparent 42%),
+    radial-gradient(circle at 18% 75%, color-mix(in srgb, var(--theme-button) 40%, transparent), transparent 45%),
+    radial-gradient(circle at 82% 75%, color-mix(in srgb, var(--theme-accent-primary) 35%, transparent), transparent 45%);
   filter: blur(0.2px);
   mix-blend-mode: screen;
   animation: ringOrbit 3.8s linear infinite;
 }
 
 .focus-timer-ring--break {
-  border-color: rgba(16, 185, 129, 0.24);
-  background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), rgba(15, 23, 42, 0.5));
+  border-color: color-mix(in srgb, var(--theme-accent-secondary) 28%, var(--theme-border));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--theme-accent-secondary) 8%, transparent),
+    var(--theme-surface-secondary)
+  );
 }
 
 .focus-timer-ring--break::after {
   background:
-    radial-gradient(circle at 50% 2%, rgba(52, 211, 153, 0.95), rgba(52, 211, 153, 0.0) 42%),
-    radial-gradient(circle at 18% 75%, rgba(16, 185, 129, 0.35), rgba(16, 185, 129, 0.0) 45%),
-    radial-gradient(circle at 82% 75%, rgba(34, 211, 238, 0.30), rgba(34, 211, 238, 0.0) 45%);
+    radial-gradient(circle at 50% 2%, color-mix(in srgb, var(--theme-accent-secondary) 95%, transparent), transparent 42%),
+    radial-gradient(circle at 18% 75%, color-mix(in srgb, var(--theme-accent-secondary) 35%, transparent), transparent 45%),
+    radial-gradient(circle at 82% 75%, color-mix(in srgb, var(--theme-accent-primary) 30%, transparent), transparent 45%);
 }
 
 .focus-timer-ring--running {
@@ -186,7 +214,7 @@
 
 .focus-timer-ring__track {
   fill: none;
-  stroke: rgba(226, 232, 240, 0.10);
+  stroke: var(--theme-border-secondary);
   stroke-width: 10;
 }
 
@@ -194,12 +222,12 @@
   fill: none;
   stroke-width: 10;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.25));
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--theme-accent-primary) 25%, transparent));
   transition: stroke-dashoffset 900ms linear;
 }
 
 .focus-timer-ring--break .focus-timer-ring__progress {
-  filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.25));
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--theme-accent-secondary) 25%, transparent));
 }
 
 .focus-timer-ring__content {
@@ -215,13 +243,13 @@
 .focus-timer-ring__label {
   position: relative;
   z-index: 1;
-  color: #e2e8f0;
+  color: var(--theme-text-primary);
   font-size: clamp(2.5rem, 4vw, 4rem);
   font-weight: 800;
 }
 
 .focus-timer-ring__motto {
-  color: rgba(226, 232, 240, 0.82);
+  color: var(--theme-text-secondary);
   font-size: 0.95rem;
   line-height: 1.35;
   letter-spacing: 0.02em;
@@ -245,17 +273,17 @@
 .focus-volume-slider::-webkit-slider-runnable-track {
   height: 8px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #3b82f6, #22d3ee);
+  background: linear-gradient(90deg, var(--theme-accent-primary), var(--theme-accent-secondary));
 }
 
 .focus-volume-slider::-webkit-slider-thumb {
   width: 20px;
   height: 20px;
   margin-top: -6px;
-  border: 3px solid #dbeafe;
+  border: 3px solid var(--theme-text-primary);
   border-radius: 9999px;
-  background: #1d4ed8;
-  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.45);
+  background: var(--theme-button);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--theme-accent-primary) 45%, transparent);
   appearance: none;
   -webkit-appearance: none;
 }
@@ -263,25 +291,25 @@
 .focus-volume-slider::-moz-range-track {
   height: 8px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #3b82f6, #22d3ee);
+  background: linear-gradient(90deg, var(--theme-accent-primary), var(--theme-accent-secondary));
 }
 
 .focus-volume-slider::-moz-range-thumb {
   width: 20px;
   height: 20px;
-  border: 3px solid #dbeafe;
+  border: 3px solid var(--theme-text-primary);
   border-radius: 9999px;
-  background: #1d4ed8;
-  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.45);
+  background: var(--theme-button);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--theme-accent-primary) 45%, transparent);
 }
 
 .focus-volume-slider:focus-visible::-webkit-slider-thumb {
-  outline: 2px solid #93c5fd;
+  outline: 2px solid var(--theme-accent-primary);
   outline-offset: 3px;
 }
 
 .focus-volume-slider:focus-visible::-moz-range-thumb {
-  outline: 2px solid #93c5fd;
+  outline: 2px solid var(--theme-accent-primary);
   outline-offset: 3px;
 }
 

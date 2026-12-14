@@ -7,8 +7,15 @@ type NotificationType = Notification["type"]
 type NotificationContextValue = { notifications: Notification[]; addNotification: (message: string, type?: NotificationType, duration?: number) => number; removeNotification: (id: number) => void; clearNotifications: () => void }
 const NotificationContext = createContext<NotificationContextValue | null>(null)
 
-export function createNotification(message: string, type: NotificationType = "info", id = Date.now()): Notification {
-  return { id, message, type }
+let lastNotificationId = 0
+
+function createNotificationId(): number {
+  lastNotificationId = Math.max(Date.now(), lastNotificationId + 1)
+  return lastNotificationId
+}
+
+export function createNotification(message: string, type: NotificationType = "info"): Notification {
+  return { id: createNotificationId(), message, type }
 }
 
 export function removeNotificationById(notifications: Notification[], id: number): Notification[] {
@@ -27,8 +34,8 @@ export function NotificationProvider({ children }: PropsWithChildren) {
   }, [])
 
   const addNotification = useCallback((message: string, type: NotificationType = "info", duration = 3000) => {
-    const id = Date.now()
-    const notification = createNotification(message, type, id)
+    const notification = createNotification(message, type)
+    const { id } = notification
 
     setNotifications((prev) => [...prev, notification])
 

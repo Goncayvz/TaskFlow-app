@@ -1,0 +1,253 @@
+.profile-hero {
+  background:
+    radial-gradient(
+      circle at 90% 0%,
+      color-mix(in srgb, var(--theme-accent-primary) 20%, transparent),
+      transparent 34%
+    ),
+    radial-gradient(
+      circle at 0% 100%,
+      color-mix(in srgb, var(--theme-accent-secondary) 14%, transparent),
+      transparent 38%
+    ),
+    var(--theme-surface-primary);
+}
+
+.profile-hero__glow {
+  position: absolute;
+  top: -8rem;
+  right: 12%;
+  width: 18rem;
+  height: 18rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--theme-accent-primary) 18%, transparent),
+    transparent 70%
+  );
+  filter: blur(1rem);
+  pointer-events: none;
+}
+
+.profile-avatar-frame {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 8rem;
+  height: 8rem;
+  flex: none;
+  place-items: center;
+  padding: 5px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 25deg,
+    var(--theme-accent-primary),
+    var(--theme-accent-secondary),
+    var(--theme-text-secondary),
+    var(--theme-accent-primary)
+  );
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--theme-accent-primary) 22%, transparent);
+}
+
+.profile-avatar-frame--golden {
+  background: conic-gradient(
+    from 25deg,
+    #f59e0b,
+    #fff1b8,
+    #d97706,
+    #fef3c7,
+    #f59e0b
+  );
+  box-shadow: 0 12px 32px rgba(245, 158, 11, 0.28);
+}
+
+.profile-avatar-frame--sparkle {
+  background: conic-gradient(
+    from 25deg,
+    var(--theme-accent-primary),
+    var(--theme-accent-secondary),
+    var(--theme-text-primary),
+    var(--theme-accent-primary)
+  );
+}
+
+.profile-avatar-frame__inner {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  place-items: center;
+  border: 3px solid var(--theme-surface-primary);
+  border-radius: inherit;
+  background: var(--theme-surface-secondary);
+  color: var(--theme-text-primary);
+}
+
+.profile-avatar-frame__marker {
+  position: absolute;
+  right: -0.15rem;
+  bottom: 0.15rem;
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 1px solid var(--theme-border-secondary);
+  border-radius: 50%;
+  background: var(--theme-select-surface);
+  box-shadow: var(--theme-shadow);
+  font-size: 1.4rem;
+}
+
+.profile-stat-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-stat-card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--theme-accent-primary),
+    var(--theme-accent-secondary)
+  );
+  content: "";
+}
+
+.profile-stat-card--secondary::before {
+  background: linear-gradient(
+    90deg,
+    var(--theme-accent-secondary),
+    var(--theme-accent-primary)
+  );
+}
+
+.profile-progress-track {
+  height: 0.8rem;
+  overflow: hidden;
+  border: 1px solid var(--theme-border);
+  border-radius: 9999px;
+  background: var(--theme-surface-secondary);
+}
+
+.profile-progress-fill {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    var(--theme-accent-primary),
+    var(--theme-accent-secondary)
+  );
+  box-shadow: 0 0 18px color-mix(in srgb, var(--theme-accent-primary) 40%, transparent);
+  transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.profile-progress-fill::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 15%,
+    color-mix(in srgb, var(--theme-text-primary) 38%, transparent) 48%,
+    transparent 80%
+  );
+  content: "";
+  animation: profile-progress-shimmer 2.8s ease-in-out infinite;
+}
+
+.profile-badge-card {
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      color-mix(in srgb, var(--theme-accent-secondary) 12%, transparent),
+      transparent 48%
+    ),
+    var(--theme-surface-secondary);
+}
+
+.profile-form-control {
+  display: block;
+  width: 100%;
+  min-height: 2.9rem;
+  border: 1px solid var(--theme-control-border);
+  border-radius: 1rem;
+  background: var(--theme-select-surface);
+  padding: 0.75rem 1rem;
+  color: var(--theme-text-primary);
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.profile-form-control::placeholder {
+  color: var(--theme-text-secondary);
+}
+
+.profile-form-control:focus-visible {
+  border-color: var(--theme-accent-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent-primary) 24%, transparent);
+}
+
+.profile-photo-editor {
+  border: 1px solid var(--theme-border);
+  border-radius: 1.5rem;
+  background: color-mix(
+    in srgb,
+    var(--theme-accent-primary) 6%,
+    var(--theme-surface-secondary)
+  );
+  padding: 1.25rem;
+}
+
+.profile-photo-upload-button {
+  display: inline-flex;
+  min-height: 2.9rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 1rem;
+  background: var(--theme-button);
+  padding: 0.75rem 1rem;
+  color: var(--theme-text-primary);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.profile-photo-upload-button:hover {
+  background: var(--theme-accent-primary);
+}
+
+.profile-photo-upload-button:focus-within {
+  outline: 2px solid var(--theme-accent-primary);
+  outline-offset: 3px;
+}
+
+@keyframes profile-progress-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  55%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (min-width: 640px) {
+  .profile-avatar-frame {
+    width: 9rem;
+    height: 9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-progress-fill,
+  .profile-progress-fill::after,
+  .profile-form-control {
+    animation: none;
+    transition: none;
+  }
+}

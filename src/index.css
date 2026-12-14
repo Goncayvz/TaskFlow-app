@@ -2,6 +2,333 @@
 
 :root {
   color-scheme: dark;
+  --theme-accent-primary: #3b82f6;
+  --theme-accent-secondary: #10b981;
+  --theme-surface-primary: rgba(255, 255, 255, 0.06);
+  --theme-surface-secondary: rgba(255, 255, 255, 0.08);
+  --theme-text-primary: #f8fafc;
+  --theme-text-secondary: #a1a1aa;
+  --theme-border: rgba(255, 255, 255, 0.12);
+  --theme-border-secondary: rgba(255, 255, 255, 0.14);
+  --theme-button: #3b82f6;
+  --theme-shadow: 0 24px 80px rgba(15, 23, 42, 0.35);
+  --theme-content-surface: transparent;
+  --theme-header-surface: rgba(9, 9, 11, 0.7);
+  --theme-header-border: rgba(255, 255, 255, 0.1);
+  --theme-mobile-control-surface: rgba(255, 255, 255, 0.05);
+  --theme-control-hover: rgba(255, 255, 255, 0.1);
+  --theme-select-surface: #09090b;
+  --theme-sidebar-surface: #18181b;
+  --theme-sidebar-panel: #27272a;
+  --theme-sidebar-border: #27272a;
+  --theme-control-border: #3f3f46;
+  --theme-subtle-text: #d4d4d8;
+  --theme-icon-surface: rgba(59, 130, 246, 0.2);
+  --theme-profile-link-border: rgba(96, 165, 250, 0.3);
+  --theme-profile-link-surface: rgba(59, 130, 246, 0.1);
+  --theme-profile-link-text: #bfdbfe;
+  --theme-profile-link-hover-border: #93c5fd;
+  --theme-profile-link-hover-surface: rgba(59, 130, 246, 0.2);
+  --theme-badge-surface: #eab308;
+  --theme-badge-text: #000;
+  --theme-overlay: rgba(0, 0, 0, 0.5);
+  --app-background-color: #0f172a;
+  --app-background-image:
+    radial-gradient(circle at top, rgba(59,130,246,0.18), transparent 28%),
+    radial-gradient(circle at 80% 15%, rgba(16,185,129,0.14), transparent 24%),
+    radial-gradient(circle at 20% 65%, rgba(168,85,247,0.12), transparent 20%);
+}
+
+:root[data-theme="theme-midnight"] {
+  --theme-accent-primary: #38bdf8;
+  --theme-accent-secondary: #22d3ee;
+  --theme-surface-primary: rgba(15, 23, 42, 0.76);
+  --theme-surface-secondary: rgba(30, 41, 59, 0.78);
+  --theme-text-primary: #f8fafc;
+  --theme-text-secondary: #cbd5e1;
+  --theme-border: rgba(125, 211, 252, 0.2);
+  --theme-border-secondary: rgba(125, 211, 252, 0.24);
+  --theme-button: #2563eb;
+  --theme-shadow: 0 24px 80px rgba(2, 6, 23, 0.55);
+  --theme-content-surface: rgba(15, 23, 42, 0.12);
+  --theme-header-surface: rgba(2, 6, 23, 0.82);
+  --theme-header-border: rgba(125, 211, 252, 0.2);
+  --theme-mobile-control-surface: rgba(255, 255, 255, 0.06);
+  --theme-control-hover: rgba(56, 189, 248, 0.14);
+  --theme-select-surface: #0b1426;
+  --theme-sidebar-surface: #0b1426;
+  --theme-sidebar-panel: #152237;
+  --theme-sidebar-border: rgba(125, 211, 252, 0.18);
+  --theme-control-border: rgba(148, 163, 184, 0.3);
+  --theme-subtle-text: #e2e8f0;
+  --theme-icon-surface: rgba(56, 189, 248, 0.18);
+  --theme-profile-link-border: rgba(56, 189, 248, 0.38);
+  --theme-profile-link-surface: rgba(37, 99, 235, 0.16);
+  --theme-profile-link-text: #bae6fd;
+  --theme-profile-link-hover-border: #7dd3fc;
+  --theme-profile-link-hover-surface: rgba(37, 99, 235, 0.24);
+  --theme-badge-surface: #22d3ee;
+  --theme-badge-text: #082f49;
+  --theme-overlay: rgba(2, 6, 23, 0.62);
+}
+
+:root[data-theme="theme-violet"] {
+  --theme-accent-primary: #a78bfa;
+  --theme-accent-secondary: #e879f9;
+  --theme-surface-primary: rgba(31, 20, 48, 0.78);
+  --theme-surface-secondary: rgba(46, 27, 69, 0.8);
+  --theme-text-primary: #faf5ff;
+  --theme-text-secondary: #d8c9e8;
+  --theme-border: rgba(196, 181, 253, 0.22);
+  --theme-border-secondary: rgba(196, 181, 253, 0.26);
+  --theme-button: #7c3aed;
+  --theme-shadow: 0 24px 80px rgba(17, 7, 31, 0.6);
+  --theme-content-surface: rgba(31, 20, 48, 0.12);
+  --theme-header-surface: rgba(24, 12, 35, 0.84);
+  --theme-header-border: rgba(196, 181, 253, 0.2);
+  --theme-mobile-control-surface: rgba(255, 255, 255, 0.06);
+  --theme-control-hover: rgba(167, 139, 250, 0.16);
+  --theme-select-surface: #1b1128;
+  --theme-sidebar-surface: #1b1128;
+  --theme-sidebar-panel: #2b1d3b;
+  --theme-sidebar-border: rgba(196, 181, 253, 0.18);
+  --theme-control-border: rgba(196, 181, 253, 0.3);
+  --theme-subtle-text: #e9ddf5;
+  --theme-icon-surface: rgba(167, 139, 250, 0.2);
+  --theme-profile-link-border: rgba(167, 139, 250, 0.38);
+  --theme-profile-link-surface: rgba(124, 58, 237, 0.18);
+  --theme-profile-link-text: #e9d5ff;
+  --theme-profile-link-hover-border: #c4b5fd;
+  --theme-profile-link-hover-surface: rgba(124, 58, 237, 0.26);
+  --theme-badge-surface: #e879f9;
+  --theme-badge-text: #4a044e;
+  --theme-overlay: rgba(17, 7, 31, 0.64);
+}
+
+:root[data-theme="theme-abyssal"],
+:root[data-theme="theme-steampunk"],
+:root[data-theme="theme-atlantis"],
+:root[data-theme="theme-alchemist"],
+:root[data-theme="theme-eldergrove"],
+:root[data-theme="theme-crystal-cave"],
+:root[data-theme="theme-dragon-realm"],
+:root[data-theme="theme-enchanted-library"],
+:root[data-theme="theme-moon-palace"],
+:root[data-theme="theme-astral-observatory"] {
+  --theme-border: color-mix(in srgb, var(--theme-accent-primary) 22%, transparent);
+  --theme-border-secondary: color-mix(in srgb, var(--theme-accent-secondary) 26%, transparent);
+  --theme-shadow: 0 24px 80px rgba(2, 6, 23, 0.62);
+  --theme-content-surface: color-mix(in srgb, var(--theme-surface-primary) 16%, transparent);
+  --theme-header-surface: color-mix(in srgb, var(--theme-sidebar-surface) 92%, black);
+  --theme-header-border: var(--theme-border);
+  --theme-mobile-control-surface: color-mix(in srgb, var(--theme-surface-primary) 70%, transparent);
+  --theme-control-hover: color-mix(in srgb, var(--theme-accent-primary) 14%, transparent);
+  --theme-sidebar-border: var(--theme-border);
+  --theme-control-border: color-mix(in srgb, var(--theme-accent-secondary) 30%, transparent);
+  --theme-subtle-text: var(--theme-text-secondary);
+  --theme-icon-surface: color-mix(in srgb, var(--theme-accent-primary) 18%, transparent);
+  --theme-profile-link-border: color-mix(in srgb, var(--theme-accent-primary) 38%, transparent);
+  --theme-profile-link-surface: color-mix(in srgb, var(--theme-accent-primary) 14%, transparent);
+  --theme-profile-link-text: var(--theme-accent-primary);
+  --theme-profile-link-hover-border: var(--theme-accent-primary);
+  --theme-profile-link-hover-surface: color-mix(in srgb, var(--theme-accent-primary) 24%, transparent);
+  --theme-badge-surface: var(--theme-accent-secondary);
+  --theme-badge-text: #0b1020;
+  --theme-overlay: rgba(2, 6, 23, 0.68);
+}
+
+:root[data-theme="theme-abyssal"] {
+  --theme-accent-primary: #67e8f9;
+  --theme-accent-secondary: #38bdf8;
+  --theme-surface-primary: rgba(7, 30, 48, 0.82);
+  --theme-surface-secondary: rgba(10, 48, 68, 0.86);
+  --theme-text-primary: #ecfeff;
+  --theme-text-secondary: #b6dce7;
+  --theme-button: #0e7490;
+  --theme-select-surface: #071b2b;
+  --theme-sidebar-surface: #061624;
+  --theme-sidebar-panel: #0d293b;
+}
+
+:root[data-theme="theme-steampunk"] {
+  --theme-accent-primary: #f0b37e;
+  --theme-accent-secondary: #d97706;
+  --theme-surface-primary: rgba(43, 29, 20, 0.84);
+  --theme-surface-secondary: rgba(59, 39, 25, 0.88);
+  --theme-text-primary: #fff7ed;
+  --theme-text-secondary: #dfc5a5;
+  --theme-button: #92400e;
+  --theme-select-surface: #21160f;
+  --theme-sidebar-surface: #1a110b;
+  --theme-sidebar-panel: #302116;
+}
+
+:root[data-theme="theme-atlantis"] {
+  --theme-accent-primary: #5eead4;
+  --theme-accent-secondary: #fbbf24;
+  --theme-surface-primary: rgba(8, 43, 61, 0.84);
+  --theme-surface-secondary: rgba(14, 59, 76, 0.88);
+  --theme-text-primary: #effcff;
+  --theme-text-secondary: #b8d7dc;
+  --theme-button: #0f766e;
+  --theme-select-surface: #08283b;
+  --theme-sidebar-surface: #062130;
+  --theme-sidebar-panel: #0d3445;
+}
+
+:root[data-theme="theme-alchemist"] {
+  --theme-accent-primary: #6ee7b7;
+  --theme-accent-secondary: #c084fc;
+  --theme-surface-primary: rgba(16, 37, 31, 0.84);
+  --theme-surface-secondary: rgba(27, 51, 42, 0.88);
+  --theme-text-primary: #f0fff7;
+  --theme-text-secondary: #bed6ca;
+  --theme-button: #047857;
+  --theme-select-surface: #10251f;
+  --theme-sidebar-surface: #0c1e19;
+  --theme-sidebar-panel: #193027;
+}
+
+:root[data-theme="theme-eldergrove"] {
+  --theme-accent-primary: #bef264;
+  --theme-accent-secondary: #a3a861;
+  --theme-surface-primary: rgba(31, 40, 27, 0.84);
+  --theme-surface-secondary: rgba(46, 55, 37, 0.88);
+  --theme-text-primary: #f6f7e9;
+  --theme-text-secondary: #c8ceb5;
+  --theme-button: #4d7c0f;
+  --theme-select-surface: #1a2117;
+  --theme-sidebar-surface: #151c13;
+  --theme-sidebar-panel: #252d1e;
+}
+
+:root[data-theme="theme-crystal-cave"] {
+  --theme-accent-primary: #c4b5fd;
+  --theme-accent-secondary: #67e8f9;
+  --theme-surface-primary: rgba(25, 20, 47, 0.84);
+  --theme-surface-secondary: rgba(38, 32, 68, 0.88);
+  --theme-text-primary: #f8f6ff;
+  --theme-text-secondary: #d2d3f0;
+  --theme-button: #6d28d9;
+  --theme-select-surface: #17132d;
+  --theme-sidebar-surface: #100e24;
+  --theme-sidebar-panel: #211c3b;
+}
+
+:root[data-theme="theme-dragon-realm"] {
+  --theme-accent-primary: #fca5a5;
+  --theme-accent-secondary: #fbbf24;
+  --theme-surface-primary: rgba(35, 18, 19, 0.86);
+  --theme-surface-secondary: rgba(53, 25, 24, 0.9);
+  --theme-text-primary: #fff7ed;
+  --theme-text-secondary: #e7c9bb;
+  --theme-button: #b91c1c;
+  --theme-select-surface: #1a1011;
+  --theme-sidebar-surface: #130c0d;
+  --theme-sidebar-panel: #291615;
+}
+
+:root[data-theme="theme-enchanted-library"] {
+  --theme-accent-primary: #fcd34d;
+  --theme-accent-secondary: #d7a977;
+  --theme-surface-primary: rgba(45, 25, 33, 0.86);
+  --theme-surface-secondary: rgba(61, 34, 39, 0.9);
+  --theme-text-primary: #fff7ed;
+  --theme-text-secondary: #e5cfc0;
+  --theme-button: #9a3412;
+  --theme-select-surface: #24151b;
+  --theme-sidebar-surface: #1a1016;
+  --theme-sidebar-panel: #301d21;
+}
+
+:root[data-theme="theme-moon-palace"] {
+  --theme-accent-primary: #e2e8f0;
+  --theme-accent-secondary: #c4b5fd;
+  --theme-surface-primary: rgba(18, 28, 49, 0.84);
+  --theme-surface-secondary: rgba(30, 41, 65, 0.88);
+  --theme-text-primary: #f8fafc;
+  --theme-text-secondary: #d1d8e6;
+  --theme-button: #4f46e5;
+  --theme-select-surface: #111a30;
+  --theme-sidebar-surface: #0a1123;
+  --theme-sidebar-panel: #19243a;
+}
+
+:root[data-theme="theme-astral-observatory"] {
+  --theme-accent-primary: #facc15;
+  --theme-accent-secondary: #a78bfa;
+  --theme-surface-primary: rgba(21, 19, 45, 0.86);
+  --theme-surface-secondary: rgba(34, 29, 62, 0.9);
+  --theme-text-primary: #f8f6ff;
+  --theme-text-secondary: #d1cce8;
+  --theme-button: #6d28d9;
+  --theme-select-surface: #15132d;
+  --theme-sidebar-surface: #0e0c23;
+  --theme-sidebar-panel: #1c1936;
+}
+
+:root[data-theme="theme-midnight"] {
+  --task-area-theme-image: url("/images/themes/theme-midnight.webp");
+}
+
+:root[data-theme="theme-violet"] {
+  --task-area-theme-image: url("/images/themes/theme-violet.webp");
+}
+
+:root[data-theme="theme-abyssal"] {
+  --task-area-theme-image: url("/images/themes/theme-abyssal.webp");
+}
+
+:root[data-theme="theme-steampunk"] {
+  --task-area-theme-image: url("/images/themes/theme-steampunk.webp");
+}
+
+:root[data-theme="theme-atlantis"] {
+  --task-area-theme-image: url("/images/themes/theme-atlantis.webp");
+}
+
+:root[data-theme="theme-alchemist"] {
+  --task-area-theme-image: url("/images/themes/theme-alchemist.webp");
+}
+
+:root[data-theme="theme-eldergrove"] {
+  --task-area-theme-image: url("/images/themes/theme-eldergrove.webp");
+}
+
+:root[data-theme="theme-crystal-cave"] {
+  --task-area-theme-image: url("/images/themes/theme-crystal-cave.webp");
+}
+
+:root[data-theme="theme-dragon-realm"] {
+  --task-area-theme-image: url("/images/themes/theme-dragon-realm.webp");
+}
+
+:root[data-theme="theme-enchanted-library"] {
+  --task-area-theme-image: url("/images/themes/theme-enchanted-library.webp");
+}
+
+:root[data-theme="theme-moon-palace"] {
+  --task-area-theme-image: url("/images/themes/theme-moon-palace.webp");
+}
+
+:root[data-theme="theme-astral-observatory"] {
+  --task-area-theme-image: url("/images/themes/theme-astral-observatory.webp");
+}
+
+:root[data-background="background-aurora"] {
+  --app-background-color: #071326;
+  --app-background-image:
+    radial-gradient(circle at 15% 10%, rgba(34, 211, 238, 0.24), transparent 32%),
+    radial-gradient(circle at 80% 18%, rgba(139, 92, 246, 0.2), transparent 28%),
+    radial-gradient(circle at 45% 90%, rgba(16, 185, 129, 0.14), transparent 32%);
+}
+
+:root[data-background="background-forest"] {
+  --app-background-color: #0a1a17;
+  --app-background-image:
+    radial-gradient(circle at 18% 12%, rgba(34, 197, 94, 0.2), transparent 34%),
+    radial-gradient(circle at 82% 25%, rgba(20, 184, 166, 0.16), transparent 30%),
+    radial-gradient(circle at 50% 95%, rgba(101, 163, 13, 0.12), transparent 34%);
 }
 
 html,
@@ -9,8 +336,8 @@ body,
 #root {
   min-height: 100%;
   margin: 0;
-  background-color: #0f172a;
-  color: #f8fafc;
+  background-color: var(--app-background-color);
+  color: var(--theme-text-primary);
 }
 
 html,
@@ -20,11 +347,13 @@ body {
 
 body {
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background-image:
-    radial-gradient(circle at top, rgba(59,130,246,0.18), transparent 28%),
-    radial-gradient(circle at 80% 15%, rgba(16,185,129,0.14), transparent 24%),
-    radial-gradient(circle at 20% 65%, rgba(168,85,247,0.12), transparent 20%);
-  background-color: #0f172a;
+  background-image: var(--app-background-image);
+  background-color: var(--app-background-color);
+}
+
+:root[data-background] #root {
+  background-image: var(--app-background-image);
+  background-color: var(--app-background-color);
 }
 
 * {
@@ -62,17 +391,200 @@ button {
 
 
 .glass-card {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--theme-surface-primary);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 24px 80px rgba(15, 23, 42, 0.35);
+  border: 1px solid var(--theme-border);
+  box-shadow: var(--theme-shadow);
 }
 
 .glass-panel {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--theme-surface-secondary);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--theme-border-secondary);
   box-shadow: 0 28px 100px rgba(15, 23, 42, 0.25);
+}
+
+.app-shell {
+  color: var(--theme-text-primary);
+}
+
+.app-main {
+  background-color: var(--theme-content-surface);
+  color: var(--theme-text-primary);
+}
+
+.task-area-atmosphere {
+  isolation: isolate;
+}
+
+.task-area-atmosphere::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(2, 6, 23, 0.42),
+      rgba(2, 6, 23, 0.58)
+    ),
+    var(--task-area-theme-image, none),
+    radial-gradient(
+      ellipse at 8% 8%,
+      color-mix(in srgb, var(--theme-accent-primary) 24%, transparent),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 92% 24%,
+      color-mix(in srgb, var(--theme-accent-secondary) 20%, transparent),
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 52% 100%,
+      color-mix(in srgb, var(--theme-surface-secondary) 42%, transparent),
+      transparent 56%
+    );
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  content: "";
+  pointer-events: none;
+}
+
+@media (max-width: 639px) {
+  .task-area-atmosphere::before {
+    background-position:
+      center center,
+      center 34%,
+      center center,
+      center center,
+      center center;
+  }
+}
+
+.app-mobile-header {
+  border-color: var(--theme-header-border);
+  background-color: var(--theme-header-surface);
+  color: var(--theme-text-primary);
+}
+
+.app-mobile-menu-button {
+  border-color: var(--theme-border);
+  background-color: var(--theme-mobile-control-surface);
+  color: var(--theme-text-primary);
+}
+
+.app-mobile-menu-button:hover {
+  background-color: var(--theme-control-hover);
+}
+
+.app-brand {
+  color: var(--theme-accent-primary);
+}
+
+.app-sidebar {
+  border-color: var(--theme-sidebar-border);
+  background-color: var(--theme-sidebar-surface);
+  color: var(--theme-text-primary);
+}
+
+.app-sidebar-profile {
+  border-color: var(--theme-sidebar-border);
+  background-color: var(--theme-sidebar-panel);
+}
+
+.app-sidebar-avatar {
+  background-color: var(--theme-icon-surface);
+}
+
+.app-sidebar-user-name {
+  color: var(--theme-text-primary);
+}
+
+.app-sidebar-muted {
+  color: var(--theme-text-secondary);
+}
+
+.app-sidebar-tertiary {
+  color: var(--theme-subtle-text);
+}
+
+.app-sidebar-control,
+.app-sidebar-language {
+  border-color: var(--theme-control-border);
+  color: var(--theme-text-secondary);
+}
+
+.app-sidebar-control:hover {
+  background-color: var(--theme-sidebar-panel);
+}
+
+.app-sidebar-language-select {
+  background-color: var(--theme-select-surface);
+}
+
+.app-sidebar-control:focus-visible,
+.app-sidebar-user-toggle:focus-visible,
+.app-sidebar-profile-link:focus-visible,
+.app-sidebar-nav-link:focus-visible,
+.app-sidebar-language-select:focus-visible,
+.app-mobile-menu-button:focus-visible {
+  outline-color: var(--theme-accent-primary);
+}
+
+.app-sidebar-user-toggle {
+  color: inherit;
+}
+
+.app-sidebar-profile-link {
+  border-color: var(--theme-profile-link-border);
+  background-color: var(--theme-profile-link-surface);
+  color: var(--theme-profile-link-text);
+}
+
+.app-sidebar-profile-link:hover {
+  border-color: var(--theme-profile-link-hover-border);
+  background-color: var(--theme-profile-link-hover-surface);
+}
+
+.app-sidebar-nav-link {
+  color: var(--theme-subtle-text);
+}
+
+.app-sidebar-nav-link:hover:not([aria-current="page"]) {
+  background-color: var(--theme-control-hover);
+  color: var(--theme-accent-primary);
+}
+
+.app-sidebar-nav-link[aria-current="page"] {
+  background-color: var(--theme-button);
+  color: #fff;
+}
+
+.app-sidebar-nav-icon {
+  color: var(--theme-accent-secondary);
+}
+
+.app-sidebar-badge {
+  background-color: var(--theme-badge-surface);
+  color: var(--theme-badge-text);
+}
+
+.app-sidebar-language-select {
+  border-color: var(--theme-control-border);
+  color: var(--theme-text-primary);
+}
+
+.app-sidebar-overlay {
+  background-color: var(--theme-overlay);
+}
+
+.app-page-header,
+.app-page-header-title {
+  color: var(--theme-text-primary);
+}
+
+.app-page-header-subtitle {
+  color: var(--theme-text-secondary);
 }

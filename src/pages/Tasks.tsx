@@ -128,7 +128,7 @@ function Tasks() {
   }
 
   return (
-    <div className="px-4 py-6 sm:p-8 relative overflow-hidden">
+    <div className="task-area-atmosphere min-h-screen px-4 py-6 sm:p-8 relative overflow-hidden">
       <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {tasks.map((task) => (
           <TaskCard

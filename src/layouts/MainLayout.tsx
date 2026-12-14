@@ -9,22 +9,22 @@ function MainLayout() {
   const { t } = useLanguage()
 
   return (
-    <div className="min-h-screen bg-transparent text-white sm:flex">
-      <header className="sm:hidden sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-zinc-950/70 backdrop-blur px-4 py-3">
+    <div className="app-shell min-h-screen sm:flex">
+      <header className="app-mobile-header sticky top-0 z-30 flex items-center justify-between border-b backdrop-blur px-4 py-3 sm:hidden">
         <button
           type="button"
           onClick={() => setSidebarOpen(true)}
-          className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-white hover:bg-white/10"
+          className="app-mobile-menu-button rounded-xl border px-3 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           {t("Menü", "Menu")}
         </button>
-        <span className="font-bold text-blue-400">TaskFlow</span>
+        <span className="app-brand font-bold">TaskFlow</span>
         <div className="w-[64px]" aria-hidden="true" />
       </header>
 
       <Sidebar mobileOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <main className="min-h-screen min-w-0 flex-1 overflow-x-hidden">
+      <main className="app-main min-h-screen min-w-0 flex-1 overflow-x-hidden">
         <Outlet />
       </main>
 
