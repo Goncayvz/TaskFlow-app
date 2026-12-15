@@ -301,11 +301,11 @@ function Analytics() {
       {/* PIE CHART */}
       <div className="glass-card mb-8 rounded-3xl p-5 sm:p-6">
 
-        <h3 className="mb-4 text-lg font-semibold">
+        <h3 id="task-distribution-title" className="mb-4 text-lg font-semibold">
           {t("Görev dağılımı", "Task Distribution")}
         </h3>
 
-        <div className="h-64 min-w-0 sm:h-72">
+        <div className="analytics-chart h-64 min-w-0 sm:h-72" role="group" aria-labelledby="task-distribution-title" aria-describedby="task-distribution-data">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
@@ -336,19 +336,24 @@ function Analytics() {
             </PieChart>
           </ResponsiveContainer>
         </div>
+        <table id="task-distribution-data" className="sr-only" aria-describedby="task-distribution-title">
+          <caption>{t("Görev dağılımı verileri", "Task distribution data")}</caption>
+          <thead><tr><th scope="col">{t("Durum", "Status")}</th><th scope="col">{t("Görev sayısı", "Task count")}</th></tr></thead>
+          <tbody>{chartData.map((item) => <tr key={item.name}><th scope="row">{item.name}</th><td>{item.value}</td></tr>)}</tbody>
+        </table>
       </div>
 
       {/* WEEKLY LINE CHART */}
       <div className="glass-card mb-8 rounded-3xl p-5 sm:p-6">
 
-        <h3 className="mb-4 text-lg font-semibold">
+        <h3 id="weekly-activity-title" className="mb-4 text-lg font-semibold">
           {t(
             "Haftalık görev etkinliği",
             "Weekly Task Activity"
           )}
         </h3>
 
-        <div className="h-64 min-w-0 sm:h-72">
+        <div className="analytics-chart h-64 min-w-0 sm:h-72" role="group" aria-labelledby="weekly-activity-title" aria-describedby="weekly-activity-data">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={lineData}
@@ -419,6 +424,11 @@ function Analytics() {
             </LineChart>
           </ResponsiveContainer>
         </div>
+        <table id="weekly-activity-data" className="sr-only" aria-describedby="weekly-activity-title">
+          <caption>{t("Haftalık görev etkinliği verileri", "Weekly task activity data")}</caption>
+          <thead><tr><th scope="col">{t("Gün", "Day")}</th><th scope="col">{t("Oluşturulan görevler", "Created tasks")}</th><th scope="col">{t("Tamamlanan görevler", "Completed tasks")}</th></tr></thead>
+          <tbody>{lineData.map((item) => <tr key={item.name}><th scope="row">{item.name}</th><td>{item.created}</td><td>{item.completed}</td></tr>)}</tbody>
+        </table>
       </div>
 
       {/* SUMMARY */}

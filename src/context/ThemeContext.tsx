@@ -23,7 +23,8 @@ export const THEME_IDS = [
 ] as const;
 
 export type ThemeId = (typeof THEME_IDS)[number];
-export type BackgroundId = "background-aurora" | "background-forest";
+export const BACKGROUND_IDS = ["background-aurora", "background-forest", "background-blush-abstract", "background-lavender-haze", "background-soft-architecture", "background-sage-mood", "background-mauve-sunset", "background-pearl-essence"] as const;
+export type BackgroundId = (typeof BACKGROUND_IDS)[number];
 
 interface ThemeContextValue {
     activeThemeId: ThemeId | null;
@@ -39,11 +40,7 @@ export function resolveThemeId(itemId: string | null): ThemeId | null {
 export function resolveBackgroundId(
     itemId: string | null
 ): BackgroundId | null {
-    if (itemId === "background-aurora" || itemId === "background-forest") {
-        return itemId;
-    }
-
-    return null;
+    return BACKGROUND_IDS.find((backgroundId) => backgroundId === itemId) ?? null;
 }
 
 export function ThemeProvider({ children }: PropsWithChildren) {

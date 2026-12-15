@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type {
     Subtask,
     Task,
@@ -7,6 +7,7 @@ import type {
     TaskPriority,
 } from "../data/types";
 import { useLanguage } from "../context/LanguageContext";
+import { activateFocusScope } from "../utils/focusScope";
 
 export interface TaskFormValues {
     title: string;
@@ -72,6 +73,15 @@ function TaskFormModal({
     const [cardColor, setCardColor] = useState<TaskCardColor>("yellow");
     const [cardView, setCardView] = useState<TaskCardView>("plain");
     const [isPinned, setIsPinned] = useState(false);
+    const dialogRef = useRef<HTMLElement | null>(null);
+    const titleInputRef = useRef<HTMLInputElement | null>(null);
+    const onCloseRef = useRef(onClose);
+    onCloseRef.current = onClose;
+
+    useEffect(() => {
+        if (!isOpen || !dialogRef.current) return;
+        return activateFocusScope(dialogRef.current, () => onCloseRef.current(), titleInputRef.current);
+    }, [isOpen]);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -151,6 +161,7 @@ function TaskFormModal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="task-form-title"
+                ref={dialogRef}
                 className="glass-panel max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl p-5 text-[var(--theme-text-primary)] sm:p-6"
             >
                 <h2 id="task-form-title" className="mb-5 text-xl font-semibold">
@@ -163,7 +174,7 @@ function TaskFormModal({
                     <label className="block text-sm text-[var(--theme-text-secondary)]">
                         {t("Görev başlığı", "Task Title")}
                         <input
-                            autoFocus
+                            ref={titleInputRef}
                             required
                             type="text"
                             value={title}
@@ -201,7 +212,11 @@ function TaskFormModal({
                             {t("Alt görevler", "Subtasks")}
                         </h3>
                         <div className="flex flex-col gap-2 sm:flex-row">
+                            <label className="sr-only" htmlFor="task-form-subtask-title">
+                                {t("Alt görev başlığı", "Subtask title")}
+                            </label>
                             <input
+                                id="task-form-subtask-title"
                                 type="text"
                                 value={newSubtaskTitle}
                                 onChange={(event) =>

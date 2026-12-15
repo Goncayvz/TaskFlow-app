@@ -129,6 +129,7 @@ function Tasks() {
 
   return (
     <div className="task-area-atmosphere min-h-screen px-4 py-6 sm:p-8 relative overflow-hidden">
+      <h1 className="sr-only">{t("Görevler", "Tasks")}</h1>
       <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {tasks.map((task) => (
           <TaskCard

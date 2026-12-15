@@ -1,0 +1,33 @@
+.cursor-effect-layer { position: fixed; z-index: 120; width: 1px; height: 1px; pointer-events: none; transform: translate(-50%, -50%); }
+.cursor-effect-layer i { position: absolute; width: 0.45rem; height: 0.45rem; border: 1px solid var(--theme-accent-primary); border-radius: 50%; background: color-mix(in srgb, var(--theme-accent-primary) 36%, transparent); box-shadow: 0 0 9px var(--theme-accent-primary); animation: cursor-spark 700ms ease-out forwards; }
+.cursor-effect-layer i:nth-child(2) { --particle-x: -14px; --particle-y: -11px; animation-delay: 30ms; }
+.cursor-effect-layer i:nth-child(3) { --particle-x: 12px; --particle-y: -15px; animation-delay: 80ms; }
+.cursor-effect-layer i:nth-child(4) { --particle-x: 17px; --particle-y: 9px; animation-delay: 120ms; }
+.cursor-effect--dust i { width: 0.25rem; height: 0.25rem; border: 0; background: #cbd5e1; }
+.cursor-effect--stars i::after,
+.cursor-effect--sparkle i::after,
+.cursor-effect--arcane i::after,
+.cursor-effect--prism i::after { position: absolute; inset: -0.2rem; display: grid; place-items: center; color: var(--theme-accent-secondary); content: "✦"; font-size: 0.65rem; }
+.cursor-effect--arcane i { border-radius: 0; transform: rotate(45deg); }
+.cursor-effect--prism i { background: #f0abfc; box-shadow: 0 0 10px #f0abfc; }
+
+.xp-effect-layer { position: fixed; z-index: 119; top: 24%; left: 50%; display: grid; width: 8rem; height: 8rem; place-items: center; pointer-events: none; transform: translate(-50%, -50%); }
+.xp-effect__ring { position: absolute; inset: 1rem; border: 2px solid var(--theme-accent-primary); border-radius: 50%; box-shadow: 0 0 30px var(--theme-accent-primary); animation: xp-ring 900ms ease-out forwards; }
+.xp-effect__star { z-index: 1; color: var(--theme-accent-secondary); font-size: 3rem; text-shadow: 0 0 20px currentColor; animation: xp-star 900ms cubic-bezier(.2,.8,.2,1) both; }
+.xp-effect__level { position: absolute; top: 100%; border-radius: 99px; background: var(--theme-button); padding: 0.35rem 0.7rem; color: #fff; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; animation: xp-level 1200ms ease-out both; }
+.xp-effect--starfall .xp-effect__star { color: #fde68a; }
+.xp-effect--crystal-fragments .xp-effect__ring { border-style: dashed; transform: rotate(45deg); }
+.xp-effect--soft-burst .xp-effect__ring { border-width: 1px; }
+.xp-effect--level-ascension .xp-effect__star,
+.xp-effect--astral-resonance .xp-effect__star { color: #f0abfc; }
+.xp-effect--astral-resonance .xp-effect__ring { border-color: #fbbf24; box-shadow: 0 0 34px #a78bfa; }
+
+@keyframes cursor-spark { from { opacity: 0.95; transform: translate(0, 0) scale(1); } to { opacity: 0; transform: translate(var(--particle-x, 0), var(--particle-y, -18px)) scale(0.25); } }
+@keyframes xp-ring { from { opacity: 0.9; transform: scale(0.35); } to { opacity: 0; transform: scale(1.45); } }
+@keyframes xp-star { from { opacity: 0; transform: scale(0.2) rotate(-35deg); } 35% { opacity: 1; } to { opacity: 0; transform: scale(1.35) rotate(25deg); } }
+@keyframes xp-level { 0% { opacity: 0; transform: translateY(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-28px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-effect-layer,
+  .xp-effect-layer { display: none; }
+}

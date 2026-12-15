@@ -136,6 +136,7 @@ function Focus() {
   const [ambientVolume, setAmbientVolume] = useState(initialSettings.ambientVolume)
   const [soundOn, setSoundOn] = useState(true)
   const [bgSoundOn, setBgSoundOn] = useState(initialSettings.bgSoundOn)
+  const focusStartedAtRef = useRef<number | null>(null)
 
   // Kept under its existing settings key for compatibility with saved preferences.
   const [youtubeUrl, setYoutubeUrl] = useState(initialSettings.youtubeUrl)
@@ -373,6 +374,18 @@ function Focus() {
   }
 
   const resetTimer = () => {
+    if (isRunning && isWorkSession && focusStartedAtRef.current !== null) {
+      const seconds = Math.floor((performance.now() - focusStartedAtRef.current) / 1000)
+      if (seconds > 0) {
+        const partial: CompletedPomodoro = {
+          id: crypto.randomUUID(), completedAt: new Date().toISOString(),
+          minutes: seconds / 60,
+          mode: mode === "extended" ? "Uzun (Long)" : mode === "quick" ? "Hızlı (Quick)" : mode === "custom" ? "Özel (Custom)" : "Pomodoro",
+        }
+        setCompletedPomodoros((prev) => [partial, ...prev])
+      }
+    }
+    focusStartedAtRef.current = null
     setSecondsLeft((isWorkSession ? workMinutes : cycleCount >= 4 ? longBreakMinutes : shortBreakMinutes) * 60)
     setIsRunning(false)
   }
@@ -385,8 +398,22 @@ function Focus() {
     }
 
     if (!willStart) {
+      if (isWorkSession && focusStartedAtRef.current !== null) {
+        const seconds = Math.floor((performance.now() - focusStartedAtRef.current) / 1000)
+        if (seconds > 0) {
+          const partial: CompletedPomodoro = {
+            id: crypto.randomUUID(), completedAt: new Date().toISOString(),
+            minutes: seconds / 60,
+            mode: mode === "extended" ? "Uzun (Long)" : mode === "quick" ? "Hızlı (Quick)" : mode === "custom" ? "Özel (Custom)" : "Pomodoro",
+          }
+          setCompletedPomodoros((prev) => [partial, ...prev])
+        }
+      }
+      focusStartedAtRef.current = null
       setYoutubePlaybackRequested(false)
       stopAmbientSound()
+    } else if (isWorkSession) {
+      focusStartedAtRef.current = performance.now()
     }
 
     setIsRunning(willStart)
@@ -397,6 +424,7 @@ function Focus() {
     sessionCompletionHandledRef.current = true
 
     if (isWorkSession) {
+      focusStartedAtRef.current = null
       const completedAt = new Date().toISOString()
       const completedPomodoro: CompletedPomodoro = {
         id: crypto.randomUUID(),
@@ -673,10 +701,11 @@ function Focus() {
                   <button
                     key={preset}
                     type="button"
+                    aria-pressed={mode === preset}
                     onClick={() => applyPreset(preset)}
                     className={`rounded-2xl px-4 sm:px-5 py-3 text-sm font-semibold transition ${
                       mode === preset
-                        ? "bg-[var(--theme-button)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-accent-primary)]"
+                        ? "bg-[var(--theme-button)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-button-hover)]"
                         : "bg-[var(--theme-surface-secondary)] text-[var(--theme-text-secondary)] hover:bg-[var(--theme-control-hover)] hover:text-[var(--theme-text-primary)]"
                     }`}
                   >
@@ -751,7 +780,7 @@ function Focus() {
               <button
                 type="button"
                 onClick={handleRunningToggle}
-                className="flex-1 sm:flex-none rounded-2xl bg-[var(--theme-button)] px-6 py-3 font-semibold text-[var(--theme-text-primary)] transition hover:bg-[var(--theme-accent-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)]"
+                className="flex-1 sm:flex-none rounded-2xl bg-[var(--theme-button)] px-6 py-3 font-semibold text-[var(--theme-text-primary)] transition hover:bg-[var(--theme-button-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)]"
               >
                 {isRunning ? t("Duraklat", "Pause") : t("Başlat", "Start")}
               </button>
@@ -875,7 +904,7 @@ function Focus() {
                       onClick={() => setSoundType(sound.key)}
                       className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
                         soundType === sound.key
-                          ? "bg-[var(--theme-button)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-accent-primary)]"
+                          ? "bg-[var(--theme-button)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-button-hover)]"
                           : "bg-[var(--theme-surface-secondary)] text-[var(--theme-text-secondary)] hover:bg-[var(--theme-control-hover)] hover:text-[var(--theme-text-primary)]"
                       }`}
                     >
@@ -943,7 +972,7 @@ function Focus() {
                       setYoutubeUrl(v)
                       addNotification(t("Ses bağlantısı kaydedildi. Zamanlayıcı başlayınca çalacak.", "Audio link saved. It will play when the timer starts."), "success", 3000)
                     }}
-                    className="rounded-lg bg-[var(--theme-button)] px-4 py-2 text-sm font-semibold text-[var(--theme-text-primary)] transition hover:bg-[var(--theme-accent-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)]"
+                    className="rounded-lg bg-[var(--theme-button)] px-4 py-2 text-sm font-semibold text-[var(--theme-text-primary)] transition hover:bg-[var(--theme-button-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)]"
                   >
                     {t("Uygula", "Apply")}
                   </button>

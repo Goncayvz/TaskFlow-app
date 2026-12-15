@@ -1,6 +1,8 @@
 ﻿
 import type { Task } from "../data/types";
 import { useLanguage } from "../context/LanguageContext";
+import { useProgression } from "../context/ProgressionContext";
+import { STORE_ITEMS } from "../data/storeItems";
 import "../styles/task-card.css";
 
 type TaskCardProps = Omit<Task, "id"> & {
@@ -88,6 +90,9 @@ function TaskCard({
     onDeleteSubtask
 }: TaskCardProps) {
     const { t } = useLanguage();
+    const { activeStoreItems } = useProgression();
+    const activeCardStyle = STORE_ITEMS.find((item) => item.id === activeStoreItems["card-styles"]);
+    const activeTaskLabel = STORE_ITEMS.find((item) => item.id === activeStoreItems["task-labels"]);
 
     const deadlineInfo = getDeadlineInfo(deadlineDate);
 
@@ -101,7 +106,7 @@ function TaskCard({
 
     return (
         <article
-            className={`task-card ${cardColorClasses[cardColor]} ${cardViewClasses[cardView]}`}
+            className={`task-card ${cardColorClasses[cardColor]} ${cardViewClasses[cardView]}${activeCardStyle?.visualKey ? ` task-card--skin-${activeCardStyle.visualKey}` : ""}${activeTaskLabel?.visualKey ? ` task-card--labels-${activeTaskLabel.visualKey}` : ""}`}
         >
             <header className="task-card__header">
                 <h3 className="task-card__title">{title}</h3>
@@ -140,7 +145,7 @@ function TaskCard({
                                 onStatusChange(event.currentTarget.value);
                             }
                         }}
-                        className="task-card__status"
+                        className={`task-card__status${activeTaskLabel?.visualKey ? ` task-card__status--${activeTaskLabel.visualKey}` : ""}`}
                     >
                         <option value="Pending">{t("Bekliyor", "Pending")}</option>
                         <option value="In Progress">{t("Devam ediyor", "In Progress")}</option>
@@ -194,6 +199,10 @@ function TaskCard({
                                 <input
                                     type="checkbox"
                                     checked={subtask.completed}
+                                    aria-label={t(
+                                        `${subtask.title} tamamlandı olarak işaretle`,
+                                        `Mark ${subtask.title} as completed`
+                                    )}
                                     onChange={() =>
                                         onToggleSubtask?.(subtask.id)
                                     }

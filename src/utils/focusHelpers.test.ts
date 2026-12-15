@@ -79,6 +79,27 @@ describe("Pomodoro streak helpers", () => {
     expect(getPomodoroStreaks(workDays).currentStreak).toBe(1)
   })
 
+  it("counts only dates with at least one total focused minute", () => {
+    const today = new Date()
+    const at = localMiddayIso(today)
+    const session = (id: string, minutes: number): CompletedPomodoro => ({ ...createSession(at), id, minutes })
+    expect(getPomodoroWorkDays([session("59s", 59 / 60)])).toEqual([])
+    expect(getPomodoroWorkDays([session("1m", 1)])).toEqual([localDateKey(today)])
+    expect(getPomodoroWorkDays([session("2m", 2)])).toEqual([localDateKey(today)])
+    expect(getPomodoroWorkDays([session("part-a", 30 / 60), session("part-b", 30 / 60)]))
+      .toEqual([localDateKey(today)])
+  })
+
+  it("assigns sessions to their local calendar day across midnight", () => {
+    const beforeMidnight = new Date(2026, 0, 4, 23, 59, 30).toISOString()
+    const afterMidnight = new Date(2026, 0, 5, 0, 0, 30).toISOString()
+    const sessions = [
+      { ...createSession(beforeMidnight), id: "before", minutes: 0.5 },
+      { ...createSession(afterMidnight), id: "after", minutes: 0.5 },
+    ]
+    expect(getPomodoroWorkDays(sessions)).toEqual([])
+  })
+
   it("continues a streak through yesterday, but expires it after that", () => {
     const today = new Date()
     const yesterday = new Date(today)

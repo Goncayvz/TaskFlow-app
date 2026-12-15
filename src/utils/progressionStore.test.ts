@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { STORE_ITEMS, type StoreCategory } from "../data/storeItems";
+import { STORE_COLLECTIONS } from "../data/storeCatalogExtensions";
 import {
     activateStoreItemInProgression,
     createDefaultProgression,
+    deactivateStoreItemInProgression,
     isProgressionStoreItemActive,
     isProgressionStoreItemOwned,
     loadProgression,
@@ -27,7 +29,7 @@ class MemoryStorage implements ProgressionStorage {
 }
 
 describe("progression store data", () => {
-    it("keeps twelve themes and two items in each other category", () => {
+    it("keeps legacy item IDs and gives every new category a complete catalog", () => {
         const categories: StoreCategory[] = [
             "themes",
             "backgrounds",
@@ -35,13 +37,24 @@ describe("progression store data", () => {
             "profile-decorations",
         ];
 
-        expect(STORE_ITEMS).toHaveLength(18);
+        expect(STORE_ITEMS).toHaveLength(73);
         expect(STORE_ITEMS.every((item) => item.price > 0)).toBe(true);
+        expect(new Set(STORE_ITEMS.map((item) => item.id)).size).toBe(STORE_ITEMS.length);
+        expect(STORE_ITEMS.every((item) => item.rarity !== undefined)).toBe(true);
+        expect(STORE_ITEMS.map((item) => item.id)).toEqual(expect.arrayContaining([
+            "background-aurora", "background-forest", "icon-celestial", "icon-nature",
+            "decoration-golden-frame", "decoration-sparkle",
+        ]));
         for (const category of categories) {
             expect(
                 STORE_ITEMS.filter((item) => item.category === category)
-            ).toHaveLength(category === "themes" ? 12 : 2);
+            ).toHaveLength(category === "themes" ? 12 : category === "backgrounds" ? 8 : category === "profile-decorations" ? 6 : 17);
         }
+        for (const category of ["cursor-effects", "profile-backgrounds", "card-styles", "task-labels", "xp-effects", "special-badges"] as const) {
+            expect(STORE_ITEMS.filter((item) => item.category === category)).toHaveLength(5);
+        }
+        expect(STORE_COLLECTIONS).toHaveLength(5);
+        expect(STORE_COLLECTIONS.every((collection) => collection.itemIds.length >= 6)).toBe(true);
     });
 
     it("purchases, activates, and reloads every new theme without changing backgrounds", () => {
@@ -206,6 +219,38 @@ describe("progression store data", () => {
         expect(activated?.activeStoreItems.themes).toBe("theme-midnight");
     });
 
+    it("can deactivate an active cosmetic without changing ownership or XP", () => {
+        const active = {
+            ...createDefaultProgression(),
+            availableXp: 50,
+            ownedStoreItemIds: ["cursor-effects-star-trail"],
+            activeStoreItems: {
+                ...createDefaultProgression().activeStoreItems,
+                "cursor-effects": "cursor-effects-star-trail",
+            },
+        };
+        const disabled = deactivateStoreItemInProgression(active, "cursor-effects-star-trail");
+        expect(disabled?.activeStoreItems["cursor-effects"]).toBeNull();
+        expect(disabled?.ownedStoreItemIds).toEqual(active.ownedStoreItemIds);
+        expect(disabled?.availableXp).toBe(50);
+    });
+
+    it("records a collection badge once when its final item is purchased", () => {
+        const collection = STORE_COLLECTIONS[0];
+        const finalItemId = collection.itemIds[collection.itemIds.length - 1];
+        if (!finalItemId) throw new Error("Expected collection item");
+        const progression = {
+            ...createDefaultProgression(),
+            availableXp: 1000,
+            ownedStoreItemIds: collection.itemIds.slice(0, -1),
+        };
+        const completed = purchaseStoreItemInProgression(progression, finalItemId);
+        expect(completed?.completedCollectionIds).toContain(collection.id);
+        expect(completed?.completedCollectionIds.filter((id) => id === collection.id)).toHaveLength(1);
+        expect(parseProgressionData(JSON.stringify(completed)).completedCollectionIds).toContain(collection.id);
+        expect(purchaseStoreItemInProgression(completed!, finalItemId)).toBeNull();
+    });
+
     it("replaces the active item in the same category", () => {
         const purchased = {
             ...createDefaultProgression(),
@@ -242,6 +287,32 @@ describe("progression store data", () => {
         expect(loaded.rewardedSessionIds).toEqual(["session-1"]);
         expect(loaded.ownedStoreItemIds).toEqual([]);
         expect(loaded.activeStoreItems.themes).toBeNull();
+    });
+
+    it("tolerates malformed records and migrates legacy ownership without losing XP", () => {
+        expect(() => parseProgressionData("not-json")).not.toThrow();
+        expect(parseProgressionData("not-json")).toEqual(createDefaultProgression());
+
+        const migrated = parseProgressionData(JSON.stringify({
+            totalEarnedXp: 2_400,
+            availableXp: 875,
+            rewardedSessionIds: ["legacy-session"],
+            ownedStoreItemIds: ["background-aurora", "theme-midnight", "icon-celestial"],
+            activeStoreItems: {
+                backgrounds: "background-aurora",
+                themes: "theme-midnight",
+                icons: "icon-celestial",
+            },
+        }));
+
+        expect(migrated.totalEarnedXp).toBe(2_400);
+        expect(migrated.availableXp).toBe(875);
+        expect(migrated.rewardedSessionIds).toEqual(["legacy-session"]);
+        expect(migrated.ownedStoreItemIds).toEqual(["background-aurora", "theme-midnight", "icon-celestial"]);
+        expect(migrated.activeStoreItems.backgrounds).toBe("background-aurora");
+        expect(migrated.activeStoreItems.themes).toBe("theme-midnight");
+        expect(migrated.activeStoreItems.icons).toBe("icon-celestial");
+        expect(migrated.activeStoreItems["cursor-effects"]).toBeNull();
     });
 
     it("preserves ownership and active items after loading a stored record", () => {

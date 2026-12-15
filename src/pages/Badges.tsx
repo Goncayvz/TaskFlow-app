@@ -1,206 +1,309 @@
-
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
+import type { Badge, BadgeCategory } from "../data/types"
 import { useBadge } from "../context/BadgeContext"
 import { useNotification } from "../context/NotificationContext"
+import { useProgression } from "../context/ProgressionContext"
 import { localizeBilingualText, useLanguage } from "../context/LanguageContext"
+import { loadTasks, TASKS_STORAGE_KEY } from "../utils/taskStorage"
+import "../styles/badges.css"
 
-function Badges() {
-  const { getEarnedBadgesList, BADGES } = useBadge()
-  const earnedBadges = getEarnedBadgesList()
-  const { clearNotifications } = useNotification()
-  const { language, t } = useLanguage()
+type BadgeFilterId =
+  | "all"
+  | "tasks"
+  | "focus"
+  | "productivity"
+  | "growth"
+  | "collections"
 
-  useEffect(() => {
-    // sayfa açılınca bildirimleri sil
-    clearNotifications()
-  }, [clearNotifications])
+type BadgeFilter = {
+  id: BadgeFilterId
+  labelTr: string
+  labelEn: string
+  categories: BadgeCategory[] | null
+}
 
-  const categories = {
-    completions: {
-      name: `🎯 ${t("Tamamlama rozetleri", "Completion Badges")}`,
-      color: "from-blue-900 to-blue-800"
-    },
-    speed: {
-      name: `⚡ ${t("Hız ve verimlilik", "Speed and Efficiency")}`,
-      color: "from-yellow-900 to-yellow-800"
-    },
-    daily: {
-      name: `☀️ ${t("Günlük zorluklar", "Daily Challenges")}`,
-      color: "from-orange-900 to-orange-800"
-    },
-    created: {
-      name: `📋 ${t("Yaratıcılık", "Creativity")}`,
-      color: "from-purple-900 to-purple-800"
-    },
-    streak: {
-      name: `🔥 ${t("Tutarlılık", "Consistency")}`,
-      color: "from-red-900 to-red-800"
-    },
-    cleanup: {
-      name: `✨ ${t("Temizlik", "Cleanup")}`,
-      color: "from-green-900 to-green-800"
-    },
-    specific: {
-      name: `🎨 ${t("Özel görevler", "Special Tasks")}`,
-      color: "from-pink-900 to-pink-800"
-    },
-    perfect: {
-      name: `💯 ${t("Mükemmellik", "Perfection")}`,
-      color: "from-indigo-900 to-indigo-800"
-    },
-    ontime: {
-      name: `⏰ ${t("Zaman yönetimi", "Time Management")}`,
-      color: "from-cyan-900 to-cyan-800"
-    },
-    detail: {
-      name: `🔍 ${t("Dikkat", "Attention")}`,
-      color: "from-slate-900 to-slate-800"
-    },
-    social: {
-      name: `🦋 ${t("Sosyal", "Social")}`,
-      color: "from-fuchsia-900 to-fuchsia-800"
-    },
-    setup: {
-      name: `🚀 ${t("Başlangıç", "Getting Started")}`,
-      color: "from-lime-900 to-lime-800"
+type BadgeProgress = {
+  current: number
+  target: number
+  percentage: number
+}
+
+const BADGE_FILTERS: BadgeFilter[] = [
+  { id: "all", labelTr: "Tümü", labelEn: "All", categories: null },
+  {
+    id: "tasks",
+    labelTr: "Görevler",
+    labelEn: "Tasks",
+    categories: [
+      "completions",
+      "created",
+      "detail",
+      "ontime",
+      "cleanup",
+      "specific",
+    ],
+  },
+  {
+    id: "focus",
+    labelTr: "Odaklanma",
+    labelEn: "Focus",
+    categories: ["streak"],
+  },
+  {
+    id: "productivity",
+    labelTr: "Verimlilik",
+    labelEn: "Productivity",
+    categories: ["speed", "daily", "perfect"],
+  },
+  {
+    id: "growth",
+    labelTr: "Kişisel Gelişim",
+    labelEn: "Personal Growth",
+    categories: ["social", "setup"],
+  },
+  {
+    id: "collections",
+    labelTr: "Koleksiyonlar",
+    labelEn: "Collections",
+    categories: ["collections"],
+  },
+]
+
+function getBadgeProgress(
+  badge: Badge,
+  completedCount: number,
+  totalCount: number
+): BadgeProgress | null {
+  if (badge.category === "completions" || badge.category === "speed") {
+    const current = Math.min(completedCount, badge.threshold)
+    return {
+      current,
+      target: badge.threshold,
+      percentage: Math.round((current / badge.threshold) * 100),
     }
   }
 
-  const getBadgesByCategory = (categoryKey: keyof typeof categories) => {
-    return BADGES.filter((b) => b.category === categoryKey)
+  if (badge.category === "created") {
+    const current = Math.min(totalCount, badge.threshold)
+    return {
+      current,
+      target: badge.threshold,
+      percentage: Math.round((current / badge.threshold) * 100),
+    }
   }
 
-  const isBadgeEarned = (badgeId: number) => {
-    return earnedBadges.some((b) => b.id === badgeId)
+  if (badge.category === "perfect") {
+    const target = Math.max(totalCount, 5)
+    const current = Math.min(completedCount, target)
+    return {
+      current,
+      target,
+      percentage: Math.round((current / target) * 100),
+    }
   }
+
+  return null
+}
+
+function Badges() {
+  const { getEarnedBadgesList, BADGES } = useBadge()
+  const { totalEarnedXp } = useProgression()
+  const { clearNotifications } = useNotification()
+  const { language, t } = useLanguage()
+  const [activeFilter, setActiveFilter] = useState<BadgeFilterId>("all")
+  const [tasks, setTasks] = useState(loadTasks)
+
+  useEffect(() => {
+    clearNotifications()
+  }, [clearNotifications])
+
+  useEffect(() => {
+    const refreshTasks = (event: StorageEvent) => {
+      if (event.key === TASKS_STORAGE_KEY) {
+        setTasks(loadTasks())
+      }
+    }
+
+    window.addEventListener("storage", refreshTasks)
+    return () => window.removeEventListener("storage", refreshTasks)
+  }, [])
+
+  const earnedBadges = getEarnedBadgesList()
+  const earnedBadgeIds = new Set(earnedBadges.map((badge) => badge.id))
+  const completedCount = tasks.filter((task) => task.status === "Completed").length
+  const lockedCount = BADGES.length - earnedBadges.length
+  const completionPercentage = BADGES.length
+    ? Math.round((earnedBadges.length / BADGES.length) * 100)
+    : 0
+  const selectedFilter = BADGE_FILTERS.find(
+    (filter) => filter.id === activeFilter
+  )
+  const visibleBadges = BADGES.filter(
+    (badge) =>
+      !selectedFilter?.categories ||
+      selectedFilter.categories.includes(badge.category)
+  )
 
   return (
-    <div className="px-4 py-6 sm:p-8">
-      <div className="mb-8" onClick={clearNotifications}>
-        <h1 className="mb-2 text-3xl font-bold sm:text-4xl">
-          🏆 {t("Rozetler", "Badges")}
-        </h1>
-        <p className="text-zinc-400">
-          {t("Kazanılan", "Earned")}:{" "}
-          <span className="text-yellow-400 font-bold">
-            {earnedBadges.length}
-          </span>{" "}
-          / {BADGES.length}
-        </p>
-      </div>
+    <div className="badges-page">
+      <div className="badges-page__content">
+        <header className="badges-header">
+          <div>
+            <p className="badges-eyebrow">
+              {t("Başarı koleksiyonu", "Achievement collection")}
+            </p>
+            <h1 className="badges-title">{t("Rozetlerim", "My Badges")}</h1>
+            <p className="badges-subtitle">
+              {t(
+                "Başarılarınla ilerle, yeni rozetler kazan!",
+                "Celebrate your progress and earn new badges!"
+              )}
+            </p>
+          </div>
+          <div className="badges-xp" aria-label={t("Toplam XP", "Total XP")}>
+            <span className="badges-xp__icon" aria-hidden="true">✦</span>
+            <span className="badges-xp__label">{t("Toplam XP", "Total XP")}</span>
+            <strong>{totalEarnedXp.toLocaleString(language === "tr" ? "tr-TR" : "en-US")}</strong>
+          </div>
+        </header>
 
-      {/* Kazanılan Rozetler Hızlı Gösterim */}
-      {earnedBadges.length > 0 && (
-        <div
-          className="mb-8 rounded-lg border border-yellow-700 bg-gradient-to-r from-yellow-900/20 to-yellow-800/20 p-4 sm:p-6"
-          onClick={clearNotifications}
+        <section
+          className="badges-stats"
+          aria-label={t("Rozet istatistikleri", "Badge statistics")}
         >
-          <h2 className="text-xl font-bold text-yellow-400 mb-4">
-            ⭐ {t("Kazanılan rozetler", "Earned Badges")}
-          </h2>
-          <div className="flex flex-wrap gap-3">
-            {earnedBadges.map((badge) => (
-              <div
-                key={badge.id}
-                className="flex min-w-0 items-center gap-2 rounded-full border border-yellow-400 bg-yellow-500/10 px-4 py-2"
+          <article className="badges-stat">
+            <span className="badges-stat__label">
+              {t("Kazanılan rozet", "Badges earned")}
+            </span>
+            <strong>{earnedBadges.length}</strong>
+            <span className="badges-stat__detail">
+              {t(`Toplam ${BADGES.length} rozette`, `Out of ${BADGES.length} badges`)}
+            </span>
+          </article>
+          <article className="badges-stat">
+            <span className="badges-stat__label">
+              {t("Kilitli rozet", "Badges locked")}
+            </span>
+            <strong>{lockedCount}</strong>
+            <span className="badges-stat__detail">
+              {t("Keşfedilmeyi bekliyor", "Waiting to be discovered")}
+            </span>
+          </article>
+          <article className="badges-stat">
+            <span className="badges-stat__label">
+              {t("Tamamlanma oranı", "Completion rate")}
+            </span>
+            <strong>{completionPercentage}%</strong>
+            <span
+              className="badges-stat__track"
+              role="progressbar"
+              aria-label={t("Rozet koleksiyonu tamamlanma oranı", "Badge collection completion")}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={completionPercentage}
+            >
+              <span style={{ width: `${completionPercentage}%` }} />
+            </span>
+          </article>
+        </section>
+
+        <section className="badges-collection">
+          <div className="badges-collection__heading">
+            <div>
+              <h2>{t("Rozet koleksiyonu", "Your collection")}</h2>
+              <p>
+                {t(
+                  `${visibleBadges.length} rozet gösteriliyor`,
+                  `Showing ${visibleBadges.length} badges`
+                )}
+              </p>
+            </div>
+          </div>
+
+          <div
+            className="badges-filters"
+            role="group"
+            aria-label={t("Rozet kategorileri", "Badge categories")}
+          >
+            {BADGE_FILTERS.map((filter) => (
+              <button
+                key={filter.id}
+                type="button"
+                className={`badges-filter${activeFilter === filter.id ? " is-active" : ""}`}
+                aria-pressed={activeFilter === filter.id}
+                onClick={() => setActiveFilter(filter.id)}
               >
-                <span className="text-2xl">{badge.icon}</span>
-                <div>
-                  <p className="break-words font-semibold text-yellow-300">
-                    {localizeBilingualText(badge.name, language)}
-                  </p>
-                  <p className="break-words text-xs text-yellow-200">
-                    {localizeBilingualText(badge.description, language)}
-                  </p>
-                </div>
-              </div>
+                {t(filter.labelTr, filter.labelEn)}
+              </button>
             ))}
           </div>
-        </div>
-      )}
 
-      {/* Kategoriye Göre Rozetler */}
-      <div className="space-y-8">
-        {Object.entries(categories).map(([categoryKey, categoryInfo]) => {
-          const badgesInCategory = getBadgesByCategory(
-            categoryKey as keyof typeof categories
-          )
-          const earnedInCategory = badgesInCategory.filter((b) =>
-            isBadgeEarned(b.id)
-          )
+          {visibleBadges.length > 0 ? (
+            <div className="badges-grid">
+              {visibleBadges.map((badge) => {
+                const isEarned = earnedBadgeIds.has(badge.id)
+                const progress = getBadgeProgress(
+                  badge,
+                  completedCount,
+                  tasks.length
+                )
 
-          return (
-            <div
-              key={categoryKey}
-              className="rounded-lg overflow-hidden border border-zinc-800"
-            >
-              <div
-                className={`bg-gradient-to-r ${categoryInfo.color} p-4 border-b border-zinc-700`}
-              >
-                <h3 className="flex flex-wrap items-center gap-2 text-base font-bold sm:text-lg">
-                  {categoryInfo.name}
-                  <span className="ml-auto text-sm bg-black/30 px-3 py-1 rounded-full">
-                    {earnedInCategory.length} / {badgesInCategory.length}
-                  </span>
-                </h3>
-              </div>
-
-              <div className="bg-zinc-900 p-4 sm:p-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {badgesInCategory.map((badge) => (
-                    <div
-                      key={badge.id}
-                      className={`p-4 rounded-lg border-2 transition-all ${
-                        isBadgeEarned(badge.id)
-                          ? "border-yellow-500 bg-yellow-500/10"
-                          : "border-zinc-700 bg-zinc-800/50 opacity-40"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 mb-2">
-                        <div
-                          className={`text-4xl ${
-                            isBadgeEarned(badge.id) ? "" : "grayscale"
-                          }`}
-                        >
-                          {badge.icon}
-                        </div>
-                        {isBadgeEarned(badge.id) && (
-                          <div className="text-yellow-400 text-xl">✓</div>
-                        )}
-                      </div>
-                      <h4 className="break-words font-bold text-white">
-                        {localizeBilingualText(badge.name, language)}
-                      </h4>
-                      <p className="break-words text-sm text-zinc-400">
-                        {localizeBilingualText(badge.description, language)}
-                      </p>
+                return (
+                  <article
+                    key={badge.id}
+                    className={`badge-card${isEarned ? " is-earned" : " is-locked"}`}
+                  >
+                    <div className="badge-card__top">
+                      <span className="badge-card__icon" aria-hidden="true">
+                        {badge.icon}
+                      </span>
+                      <span className="badge-card__status">
+                        {isEarned
+                          ? t("Kazanıldı", "Earned")
+                          : t("Kilitli", "Locked")}
+                      </span>
                     </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )
-        })}
-      </div>
 
-      {/* İstatistikler */}
-      <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="bg-zinc-900 p-6 rounded-lg border border-zinc-800">
-          <h3 className="text-zinc-400 mb-2">
-            {t("Toplam rozet", "Total Badges")}
-          </h3>
-          <p className="text-4xl font-bold text-yellow-400">
-            {BADGES.length}
-          </p>
-        </div>
-        <div className="bg-zinc-900 p-6 rounded-lg border border-zinc-800">
-          <h3 className="text-zinc-400 mb-2">
-            {t("Kalan rozet", "Remaining Badges")}
-          </h3>
-          <p className="text-4xl font-bold text-blue-400">
-            {BADGES.length - earnedBadges.length}
-          </p>
-        </div>
+                    <h3 className="badge-card__title">
+                      {localizeBilingualText(badge.name, language)}
+                    </h3>
+                    <div className="badge-card__condition">
+                      <span>{t("Kazanılma koşulu", "How to earn")}</span>
+                      <p>{localizeBilingualText(badge.description, language)}</p>
+                    </div>
+
+                    {progress && (
+                      <div className="badge-card__progress">
+                        <div className="badge-card__progress-label">
+                          <span>{t("İlerleme", "Progress")}</span>
+                          <span>
+                            {progress.current} / {progress.target}
+                          </span>
+                        </div>
+                        <span
+                          className="badge-card__progress-track"
+                          role="progressbar"
+                          aria-label={`${localizeBilingualText(badge.name, language)} ${t("ilerlemesi", "progress")}`}
+                          aria-valuemin={0}
+                          aria-valuemax={progress.target}
+                          aria-valuenow={progress.current}
+                        >
+                          <span
+                            style={{ width: `${progress.percentage}%` }}
+                          />
+                        </span>
+                      </div>
+                    )}
+                  </article>
+                )
+              })}
+            </div>
+          ) : (
+            <p className="badges-empty">
+              {t("Bu kategoride rozet bulunmuyor.", "No badges in this category.")}
+            </p>
+          )}
+        </section>
       </div>
     </div>
   )

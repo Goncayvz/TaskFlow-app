@@ -1,5 +1,6 @@
 ﻿import { useState } from "react"
-import type { ChangeEvent } from "react"
+import { useEffect, useRef } from "react"
+import type { ChangeEvent, MouseEvent } from "react"
 import { Link } from "react-router-dom"
 import type { Task } from "../data/types"
 import { useBadge } from "../context/BadgeContext"
@@ -7,6 +8,9 @@ import { useProgression } from "../context/ProgressionContext"
 import { useUser } from "../context/UserContext"
 import { localizeBilingualText, useLanguage } from "../context/LanguageContext"
 import { STORE_ITEMS } from "../data/storeItems"
+import { STORE_COLLECTIONS } from "../data/storeCatalogExtensions"
+import { CosmeticArtwork, ProfileFrameArtwork } from "../components/CosmeticArtwork"
+import { CosmeticIconArtwork } from "../components/CosmeticIconArtwork"
 import {
   createProfileAvatarImage,
   getProfileCompletion,
@@ -33,13 +37,11 @@ const avatarOptions: string[] = [
 
 type EditableProfileField =
   | "name"
-  | "email"
   | "jobTitle"
   | "bio"
 
 function isEditableProfileField(field: string): field is EditableProfileField {
   return field === "name"
-    || field === "email"
     || field === "jobTitle"
     || field === "bio"
 }
@@ -62,9 +64,12 @@ function isTaskArray(value: unknown): value is Task[] {
 function Profile() {
   const { user, updateUser } = useUser()
   const { getEarnedBadgesList } = useBadge()
-  const { availableXp, totalEarnedXp, activeStoreItems } = useProgression()
+  const { availableXp, totalEarnedXp, activeStoreItems, completedCollectionIds } = useProgression()
   const { language, t } = useLanguage()
   const [isEditing, setIsEditing] = useState(false)
+  const editOpenerRef = useRef<HTMLButtonElement>(null)
+  const profileNameInputRef = useRef<HTMLInputElement>(null)
+  const wasEditingRef = useRef(false)
   const [formData, setFormData] = useState(user)
   const [photoError, setPhotoError] = useState("")
   const [saveError, setSaveError] = useState("")
@@ -83,32 +88,51 @@ function Profile() {
   const completedTasks = tasks.filter((task) => task.status === "Completed").length
   const inProgressTasks = tasks.filter((task) => task.status === "In Progress").length
   const earnedBadges = getEarnedBadgesList()
-  const showcasedBadges = earnedBadges.slice(0, 3)
+  const showcasedBadges = [
+    ...earnedBadges.filter((badge) => badge.category === "collections"),
+    ...earnedBadges.filter((badge) => badge.category !== "collections"),
+  ].slice(0, 3)
   const activeDecorationId = activeStoreItems["profile-decorations"]
   const activeDecoration = STORE_ITEMS.find(
     (item) =>
       item.id === activeDecorationId &&
       item.category === "profile-decorations"
   )
+  const activeItem = (category: keyof typeof activeStoreItems) => STORE_ITEMS.find(
+    (item) => item.id === activeStoreItems[category]
+  )
+  const activeIcon = activeItem("icons")
+  const activeProfileBackground = activeItem("profile-backgrounds")
+  const activeCursorEffect = activeItem("cursor-effects")
+  const activeCardStyle = activeItem("card-styles")
+  const activeTaskLabel = activeItem("task-labels")
+  const activeXpEffect = activeItem("xp-effects")
+  const activeSpecialBadge = activeItem("special-badges")
+  const displayAvatar = activeIcon?.preview ?? user.avatar
+  const completedCollections = STORE_COLLECTIONS.filter((collection) => completedCollectionIds.includes(collection.id))
 
   const completionFields = [
     { key: "name", label: t("Ad", "Name"), value: user.name },
-    { key: "email", label: t("E-posta", "Email"), value: user.email },
     { key: "avatar", label: t("Avatar", "Avatar"), value: user.avatar }
   ]
   const { completedFields, totalFields, percentage: profileCompletion } =
     getProfileCompletion(user)
+
+  useEffect(() => {
+    if (isEditing) {
+      wasEditingRef.current = true
+      profileNameInputRef.current?.focus()
+      return
+    }
+
+    if (wasEditingRef.current) {
+      wasEditingRef.current = false
+      editOpenerRef.current?.focus()
+    }
+  }, [isEditing])
   const incompleteFields = completionFields.filter(
     (field) => field.value.trim().length === 0
   )
-
-  const profileDetails = [
-    { label: t("E-posta", "Email"), value: user.email, icon: "✉️" },
-    { label: t("Telefon", "Phone"), value: user.phone, icon: "☎️" },
-    { label: t("Konum", "Location"), value: user.location, icon: "📍" },
-    { label: t("Web sitesi", "Website"), value: user.website, icon: "↗" },
-    { label: t("Doğum tarihi", "Birth date"), value: user.birthDate, icon: "🎂" }
-  ].filter((detail) => detail.value.trim().length > 0)
 
   function handleChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     const { name, value } = e.target
@@ -173,7 +197,8 @@ function Profile() {
     }
   }
 
-  function handleStartEditing() {
+  function handleStartEditing(event: MouseEvent<HTMLButtonElement>) {
+    editOpenerRef.current = event.currentTarget
     setFormData(user)
     setPhotoError("")
     setSaveError("")
@@ -187,8 +212,9 @@ function Profile() {
     setIsEditing(false)
   }
 
-  const avatarDecorationClass =
-    activeDecoration?.id === "decoration-golden-frame"
+  const avatarDecorationClass = activeDecoration?.visualKey
+    ? `profile-avatar-frame--${activeDecoration.visualKey}`
+    : activeDecoration?.id === "decoration-golden-frame"
       ? "profile-avatar-frame--golden"
       : activeDecoration
         ? "profile-avatar-frame--sparkle"
@@ -231,10 +257,7 @@ function Profile() {
     return (
       <section className="glass-card rounded-3xl p-6 sm:p-8">
         <div className="mb-6">
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--theme-accent-primary)]">
-            {t("Hesap", "Account")}
-          </p>
-          <h2 className="mt-2 text-2xl font-bold">
+          <h2 className="text-2xl font-bold">
             {t("Profili düzenle", "Edit profile")}
           </h2>
         </div>
@@ -326,20 +349,10 @@ function Profile() {
           <label className="block text-sm font-medium text-[var(--theme-text-secondary)]">
             {t("Ad", "Name")}
             <input
+              ref={profileNameInputRef}
               type="text"
               name="name"
               value={formData.name}
-              onChange={handleChange}
-              className="profile-form-control mt-2"
-            />
-          </label>
-
-          <label className="block text-sm font-medium text-[var(--theme-text-secondary)]">
-            {t("E-posta", "Email")}
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
               onChange={handleChange}
               className="profile-form-control mt-2"
             />
@@ -411,11 +424,13 @@ function Profile() {
         </span>
       </header>
 
-      <section className="profile-hero glass-card relative overflow-hidden rounded-[2rem] p-6 sm:p-8">
+      <section className={`profile-hero glass-card relative overflow-hidden rounded-[2rem] p-6 sm:p-8${activeCardStyle?.visualKey ? ` profile-card-style--${activeCardStyle.visualKey}` : ""}${activeCardStyle?.rarity ? ` profile-card-rarity--${activeCardStyle.rarity}` : ""}`}>
         <div className="profile-hero__glow" aria-hidden="true" />
+        {activeProfileBackground && <div className="profile-hero__cosmetic-bg"><CosmeticArtwork item={activeProfileBackground} /></div>}
         <div className="relative z-10 grid items-center gap-6 lg:grid-cols-[auto_1fr_auto]">
           <div
             className={`profile-avatar-frame ${avatarDecorationClass}`}
+            role="img"
             aria-label={
               activeDecoration
                 ? t(
@@ -426,18 +441,21 @@ function Profile() {
             }
           >
             <div className="profile-avatar-frame__inner">
-              {user.avatar.startsWith("data:image") ? (
+              {activeIcon?.visualKey?.startsWith("icon-") ? (
+                <CosmeticIconArtwork visualKey={activeIcon.visualKey} label={activeIcon.name[language]} className="h-full w-full p-1" />
+              ) : displayAvatar.startsWith("data:image") ? (
                 <img
-                  src={user.avatar}
+                  src={displayAvatar}
                   alt={t("Profil avatarı", "Profile avatar")}
                   className="h-full w-full object-cover"
                 />
               ) : (
                 <span className="text-6xl sm:text-7xl" aria-hidden="true">
-                  {user.avatar}
+                  {displayAvatar}
                 </span>
               )}
             </div>
+            {activeDecoration?.visualKey && <ProfileFrameArtwork visualKey={activeDecoration.visualKey} />}
             {activeDecoration && (
               <span className="profile-avatar-frame__marker" aria-hidden="true">
                 {activeDecoration.preview}
@@ -460,6 +478,12 @@ function Profile() {
                 {localizeBilingualText(user.bio, language)}
               </p>
             )}
+            {user.website.trim() && (
+              <p className="mt-3 break-all text-sm text-[var(--theme-text-secondary)]">
+                <span className="font-medium">{t("Web sitesi", "Website")}: </span>
+                {user.website}
+              </p>
+            )}
             {activeDecoration && (
               <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface-secondary)] px-3 py-1.5 text-sm text-[var(--theme-text-primary)]">
                 <span aria-hidden="true">{activeDecoration.preview}</span>
@@ -477,29 +501,6 @@ function Profile() {
           </button>
         </div>
 
-        <div className="relative z-10 mt-7 grid gap-3 border-t border-[var(--theme-border)] pt-5 sm:grid-cols-2 xl:grid-cols-5">
-          {profileDetails.map((detail) => (
-            <div
-              key={detail.label}
-              className="flex min-w-0 items-start gap-3 rounded-2xl bg-[var(--theme-surface-secondary)] px-4 py-3"
-            >
-              <span
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--theme-control-hover)] text-[var(--theme-accent-primary)]"
-                aria-hidden="true"
-              >
-                {detail.icon}
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-[var(--theme-text-secondary)]">
-                  {detail.label}
-                </p>
-                <p className="mt-1 break-all text-sm font-semibold text-[var(--theme-text-primary)]">
-                  {detail.value}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
       </section>
 
       {isEditing && renderProfileEditor()}
@@ -615,7 +616,7 @@ function Profile() {
               {showcasedBadges.map((badge) => (
                 <div
                   key={badge.id}
-                  className="profile-badge-card rounded-2xl border border-[var(--theme-border)] p-4"
+                  className={`profile-badge-card rounded-2xl border border-[var(--theme-border)] p-4${activeSpecialBadge && (badge.category === "collections" || (activeSpecialBadge.visualKey === "focus" && badge.category === "streak")) ? ` profile-badge-card--${activeSpecialBadge.visualKey}` : ""}`}
                 >
                   <span
                     className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--theme-control-hover)] text-3xl"
@@ -646,43 +647,27 @@ function Profile() {
         </article>
       </section>
 
-      {!isEditing && (
-        <section className="glass-card rounded-3xl p-6 sm:p-8">
-          <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--theme-accent-primary)]">
-                {t("Hesap", "Account")}
-              </p>
-              <h2 className="mt-2 text-2xl font-bold">
-                {t("Profil bilgileri", "Profile details")}
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={handleStartEditing}
-              className="rounded-xl bg-[var(--theme-button)] px-4 py-2.5 font-semibold text-[var(--theme-text-primary)] transition hover:bg-[var(--theme-accent-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)]"
-            >
-              {t("Bilgileri düzenle", "Edit details")}
-            </button>
-          </div>
+      <section className="profile-equipped glass-card rounded-3xl p-5 sm:p-6" aria-label={t("Etkin kozmetikler", "Equipped cosmetics")}>
+        <h2 className="mb-3 text-lg font-bold">{t("Etkin kozmetikler", "Equipped cosmetics")}</h2>
+        <ul className="profile-equipped__list">
+          {[
+            [t("Avatar ikonu", "Avatar icon"), activeIcon?.name[language] ?? t("Varsayılan avatar", "Default avatar")],
+            [t("Çerçeve", "Frame"), activeDecoration?.name[language] ?? t("Varsayılan", "Default")],
+            [t("Profil arka planı", "Profile background"), activeProfileBackground?.name[language] ?? t("Varsayılan", "Default")],
+            [t("İmleç efekti", "Cursor effect"), activeCursorEffect?.name[language] ?? t("Kapalı", "Off")],
+            [t("Kart stili", "Card style"), activeCardStyle?.name[language] ?? t("Varsayılan", "Default")],
+            [t("Görev etiketi", "Task label"), activeTaskLabel?.name[language] ?? t("Varsayılan", "Default")],
+            [t("XP efekti", "XP effect"), activeXpEffect?.name[language] ?? t("Kapalı", "Off")],
+            [t("Rozet süslemesi", "Badge ornament"), activeSpecialBadge?.name[language] ?? t("Kapalı", "Off")],
+          ].map(([label, value]) => <li key={label}><span>{label}</span><strong>{value}</strong></li>)}
+        </ul>
+      </section>
 
-          <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {profileDetails.map((detail) => (
-              <div
-                key={detail.label}
-                className="rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface-secondary)] p-4"
-              >
-                <dt className="text-sm text-[var(--theme-text-secondary)]">
-                  {detail.label}
-                </dt>
-                <dd className="mt-2 break-all font-semibold text-[var(--theme-text-primary)]">
-                  {detail.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
+      <section className="profile-collections glass-card rounded-3xl p-5 sm:p-6" aria-labelledby="profile-collections-title">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm font-semibold uppercase tracking-wider text-[var(--theme-accent-primary)]">{t("Mağaza koleksiyonları", "Store collections")}</p><h2 id="profile-collections-title" className="mt-1 text-xl font-bold">{t("Tamamlanan koleksiyonlar", "Completed collections")}</h2></div><Link to="/store" className="profile-collection-link">{t("Mağazaya git", "Visit store")} →</Link></div>
+        {completedCollections.length ? <ul className="profile-collections__list">{completedCollections.map((collection) => <li key={collection.id}><span aria-hidden="true">{collection.badgeIcon}</span><div><strong>{collection.name[language]}</strong><p>{t("Özel koleksiyon rozeti kazanıldı", "Special collection badge earned")}</p></div></li>)}</ul> : <p className="text-sm text-[var(--theme-text-secondary)]">{t("Henüz bir koleksiyon tamamlanmadı. İlerlemen mağazada kaydedilir.", "No collections completed yet. Your progress is saved in the store.")}</p>}
+      </section>
+
     </div>
   )
 }

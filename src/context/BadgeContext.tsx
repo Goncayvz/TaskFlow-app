@@ -2,6 +2,8 @@
 import { createContext, useState, useContext, useEffect, useRef } from "react"
 import type { PropsWithChildren } from "react"
 import type { Badge } from "../data/types"
+import { STORE_COLLECTIONS } from "../data/storeCatalogExtensions"
+import { useProgression } from "./ProgressionContext"
 
 type BadgeContextValue = { earnedBadges: number[]; addBadge: (badgeId: number) => boolean; checkAndAwardBadges: (completedCount: number, totalCount?: number) => Badge[]; getBadgeInfo: (badgeId: number) => Badge | undefined; getEarnedBadgesList: () => Badge[]; BADGES: Badge[] }
 const BadgeContext = createContext<BadgeContextValue | null>(null)
@@ -190,6 +192,16 @@ export const BADGES: Badge[] = [
   }
 ]
 
+const COLLECTION_BADGES: Badge[] = STORE_COLLECTIONS.map((collection) => ({
+  id: collection.badgeId,
+  name: `${collection.name.tr} (${collection.name.en})`,
+  description: `${collection.description.tr} (${collection.description.en})`,
+  icon: collection.badgeIcon,
+  threshold: collection.itemIds.length,
+  category: "collections",
+}))
+BADGES.push(...COLLECTION_BADGES)
+
 export function getBadgeAwards(completedCount: number, totalCount = 0, earnedBadges: number[] = []): Badge[] {
   const earnedSet = new Set(earnedBadges)
   const awards: Badge[] = []
@@ -244,6 +256,7 @@ export function getNewBadgeAwards(
 }
 
 export function BadgeProvider({ children }: PropsWithChildren) {
+  const { completedCollectionIds } = useProgression()
   const [earnedBadges, setEarnedBadges] = useState<number[]>(loadEarnedBadgeIds)
   const earnedBadgeIds = useRef(new Set(earnedBadges))
 
@@ -278,7 +291,12 @@ export function BadgeProvider({ children }: PropsWithChildren) {
   }
 
   function getEarnedBadgesList() {
-    return earnedBadges.map((id) => getBadgeInfo(id)).filter((badge): badge is Badge => badge !== undefined)
+    const earned = earnedBadges.map((id) => getBadgeInfo(id)).filter((badge): badge is Badge => badge !== undefined)
+    const collectionRewards = COLLECTION_BADGES.filter((badge) => {
+      const collection = STORE_COLLECTIONS.find((item) => item.badgeId === badge.id)
+      return collection !== undefined && completedCollectionIds.includes(collection.id)
+    })
+    return [...earned, ...collectionRewards]
   }
 
   return (

@@ -2,7 +2,16 @@ export type StoreCategory =
   | "themes"
   | "backgrounds"
   | "icons"
-  | "profile-decorations";
+  | "profile-decorations"
+  | "cursor-effects"
+  | "profile-backgrounds"
+  | "card-styles"
+  | "task-labels"
+  | "xp-effects"
+  | "special-badges";
+
+export type StoreRarity = "common" | "rare" | "epic" | "legendary";
+export type StoreCollectionId = "astral" | "crystal" | "enchanted-forest" | "dragon" | "alchemy";
 
 export interface StoreLocalizedText {
   tr: string;
@@ -17,9 +26,14 @@ export interface StoreItem {
   price: number;
   preview: string;
   isDefault?: boolean;
+  rarity?: StoreRarity;
+  collectionId?: StoreCollectionId;
+  visualKey?: string;
 }
 
-export const STORE_ITEMS: StoreItem[] = [
+import { LEGACY_ITEM_COLLECTIONS, NEW_PROFILE_FRAMES, NEW_STORE_ITEMS } from "./storeCatalogExtensions";
+
+const BASE_STORE_ITEMS: StoreItem[] = [
   {
     id: "theme-midnight",
     name: { tr: "Gece", en: "Midnight" },
@@ -165,6 +179,21 @@ export const STORE_ITEMS: StoreItem[] = [
     price: 80,
     preview: "🌲",
   },
+  ...([
+    ["background-blush-abstract", "Blush Abstract", "Pudra pembesi, krem ve açık bej tonlarında organik formlar ve ince çizgiler", "Organic forms and fine linework in blush, cream, and beige"],
+    ["background-lavender-haze", "Lavender Haze", "Lavanta tonlarında akışkan çizgiler ve zarif soyut detaylar", "Flowing lines and delicate abstract details in lavender"],
+    ["background-soft-architecture", "Soft Architecture", "Kemer formları ve ince konturlarla sakin mimari çizimler", "Quiet architectural sketches with arches and fine contours"],
+    ["background-sage-mood", "Sage Mood", "Adaçayı ve krem tonlarında botanik çizgiler ve yaprak formları", "Botanical linework and leaf forms in sage and cream"],
+    ["background-mauve-sunset", "Mauve Sunset", "Soluk mürdüm ve sıcak bej üzerinde güneş ve dalgalı çizgiler", "A sun and flowing lines over mauve and warm beige"],
+    ["background-pearl-essence", "Pearl Essence", "İnci ve şampanya tonlarında zarif soyut çizgiler ve doku", "Elegant abstract lines and texture in pearl and champagne"],
+  ] as const).map(([id, en, trDescription, enDescription]) => ({
+    id,
+    name: { tr: en, en },
+    description: { tr: trDescription, en: enDescription },
+    category: "backgrounds" as const,
+    price: 80,
+    preview: "",
+  })),
   {
     id: "icon-celestial",
     name: { tr: "Göksel", en: "Celestial" },
@@ -197,4 +226,13 @@ export const STORE_ITEMS: StoreItem[] = [
     price: 60,
     preview: "🌟",
   },
+];
+
+const legacyRarity = (item: StoreItem): StoreRarity =>
+  item.price >= 150 ? "epic" : item.price >= 80 ? "rare" : "common";
+
+export const STORE_ITEMS: StoreItem[] = [
+  ...BASE_STORE_ITEMS.map((item) => ({ ...item, rarity: item.rarity ?? legacyRarity(item), collectionId: item.collectionId ?? LEGACY_ITEM_COLLECTIONS[item.id] })),
+  ...NEW_PROFILE_FRAMES,
+  ...NEW_STORE_ITEMS,
 ];

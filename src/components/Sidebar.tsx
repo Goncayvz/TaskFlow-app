@@ -5,6 +5,7 @@ import { useUser } from "../context/UserContext";
 import { useBadge } from "../context/BadgeContext";
 import { useNotification } from "../context/NotificationContext";
 import { useLanguage } from "../context/LanguageContext";
+import { activateFocusScope } from "../utils/focusScope";
 
 function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClose?: () => void }) {
   const { user } = useUser();
@@ -25,16 +26,23 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
 
   const [profileOpen, setProfileOpen] = useState(true);
   const [collapsed, setCollapsed] = useState(false);
+  const sidebarRef = useRef<HTMLElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    if (!mobileOpen) return;
-
-   const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose?.();
+    const syncMobileInert = () => {
+      if (sidebarRef.current) {
+        sidebarRef.current.inert = window.matchMedia("(max-width: 639px)").matches && !mobileOpen;
+      }
     };
+    syncMobileInert();
+    window.addEventListener("resize", syncMobileInert);
+    return () => window.removeEventListener("resize", syncMobileInert);
+  }, [mobileOpen]);
 
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+  useEffect(() => {
+    if (!mobileOpen || !sidebarRef.current) return;
+    return activateFocusScope(sidebarRef.current, () => onClose?.(), closeButtonRef.current);
   }, [mobileOpen, onClose]);
 
   const navItems = [
@@ -81,6 +89,11 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
       )}
 
       <aside
+        id="app-sidebar-navigation"
+        ref={sidebarRef}
+        aria-label={t("Navigasyon menüsü", "Navigation menu")}
+        aria-modal={mobileOpen ? "true" : undefined}
+        role={mobileOpen ? "dialog" : undefined}
         className={`app-sidebar fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r p-3 transition-transform duration-300 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         } sm:translate-x-0 sm:static sm:z-auto sm:h-screen sm:w-auto ${
@@ -91,13 +104,15 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
           <div className="flex items-center gap-2">
             {collapsed && <div className="app-brand text-xl font-bold">TF</div>}
             {!collapsed && (
-              <h1 className="app-brand text-2xl font-bold">TaskFlow</h1>
+              <div className="app-brand text-2xl font-bold">TaskFlow</div>
             )}
           </div>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
+              ref={closeButtonRef}
+              aria-label={t("Menüyü kapat", "Close menu")}
               onClick={() => onClose?.()}
               className="app-sidebar-control rounded-full border px-2 py-1 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:hidden"
               title={t("Menüyü kapat", "Close menu")}

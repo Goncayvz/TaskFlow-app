@@ -97,8 +97,8 @@ export async function createProfileAvatarImage(file: File): Promise<string> {
   }
 }
 
-export function getProfileCompletion(user: Pick<User, "name" | "email" | "avatar">) {
-  const fields = [user.name, user.email, user.avatar]
+export function getProfileCompletion(user: Pick<User, "name" | "avatar">) {
+  const fields = [user.name, user.avatar]
   const completedFields = fields.filter((value) => value.trim().length > 0).length
 
   return {

@@ -50,8 +50,8 @@ describe("profile completion", () => {
 
   it("does not count optional or legacy profile fields", () => {
     expect(getProfileCompletion(user)).toEqual({
-      completedFields: 3,
-      totalFields: 3,
+      completedFields: 2,
+      totalFields: 2,
       percentage: 100
     })
   })
@@ -59,6 +59,6 @@ describe("profile completion", () => {
   it("reports incomplete required fields", () => {
     expect(
       getProfileCompletion({ ...user, avatar: "" }).percentage
-    ).toBe(67)
+    ).toBe(50)
   })
 })

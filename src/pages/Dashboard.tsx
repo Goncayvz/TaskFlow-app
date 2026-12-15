@@ -237,18 +237,18 @@ function Dashboard() {
 
 
         <div className="mb-8 flex flex-col gap-4 rounded-3xl border border-[var(--theme-border)] p-5 glass-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <h3 className="text-xl font-semibold">{t("Yeni görev ekle", "Add New Task")}</h3>
+          <h2 className="text-xl font-semibold">{t("Yeni görev ekle", "Add New Task")}</h2>
           <button
             type="button"
             onClick={openCreateTaskModal}
-            className="min-h-10 w-full rounded-lg bg-[var(--theme-button)] px-6 py-2 text-[var(--theme-text-primary)] transition hover:bg-[var(--theme-accent-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)] sm:w-auto"
+            className="min-h-10 w-full rounded-lg bg-[var(--theme-button)] px-6 py-2 text-[var(--theme-text-primary)] transition hover:bg-[var(--theme-button-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)] sm:w-auto"
           >
             {t("Görev ekle", "Add Task")}
           </button>
           </div>
 
         <div className="mb-8 glass-card rounded-3xl border border-[var(--theme-border)] p-5 sm:p-6">
-          <h3 className="mb-4 text-xl font-semibold">{t("Alt görev ekle", "Add Subtask")}</h3>
+          <h2 className="mb-4 text-xl font-semibold">{t("Alt görev ekle", "Add Subtask")}</h2>
 
           <div className="flex flex-col gap-4 sm:flex-row">
             <select
@@ -267,7 +267,11 @@ function Dashboard() {
               ))}
             </select>
 
+            <label className="sr-only" htmlFor="dashboard-subtask-title">
+              {t("Alt görev başlığı", "Subtask title")}
+            </label>
             <input
+              id="dashboard-subtask-title"
               type="text"
               value={newSubtaskTitle}
               onChange={(event) => setNewSubtaskTitle(event.target.value)}
@@ -279,7 +283,7 @@ function Dashboard() {
               type="button"
               onClick={addSubtask}
               disabled={selectedTaskId === null || !newSubtaskTitle.trim()}
-              className="min-h-10 w-full rounded-lg bg-[var(--theme-button)] px-6 py-2 text-[var(--theme-text-primary)] transition hover:bg-[var(--theme-accent-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+              className="min-h-10 w-full rounded-lg bg-[var(--theme-button)] px-6 py-2 text-[var(--theme-text-primary)] transition hover:bg-[var(--theme-button-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               {t("Alt görev ekle", "Add Subtask")}
             </button>
@@ -287,33 +291,36 @@ function Dashboard() {
         </div>
 
         <div className="mb-8 glass-card p-5 sm:p-6 rounded-3xl border border-[var(--theme-border)]">
-          <h3 className="text-xl font-semibold mb-4">{t("Görevleri filtrele", "Filter Tasks")}</h3>
+          <h2 className="text-xl font-semibold mb-4">{t("Görevleri filtrele", "Filter Tasks")}</h2>
           <div className="flex flex-wrap gap-3">
             <button
+              aria-pressed={filter === "all"}
               onClick={() => setFilter("all")}
               className={`rounded-lg px-4 py-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)] ${
                 filter === "all"
-                  ? "bg-[var(--theme-button)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-accent-primary)]"
+                  ? "bg-[var(--theme-button)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-button-hover)]"
                   : "bg-[var(--theme-surface-secondary)] text-[var(--theme-text-secondary)] hover:bg-[var(--theme-control-hover)] hover:text-[var(--theme-text-primary)]"
               }`}
             >
               {t("Tümü", "All")}
             </button>
             <button
+              aria-pressed={filter === "completed"}
               onClick={() => setFilter("completed")}
               className={`rounded-lg px-4 py-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)] ${
                 filter === "completed"
-                  ? "bg-[var(--theme-button)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-accent-primary)]"
+                  ? "bg-[var(--theme-button)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-button-hover)]"
                   : "bg-[var(--theme-surface-secondary)] text-[var(--theme-text-secondary)] hover:bg-[var(--theme-control-hover)] hover:text-[var(--theme-text-primary)]"
               }`}
             >
               {t("Tamamlandı", "Completed")}
             </button>
             <button
+              aria-pressed={filter === "in progress"}
               onClick={() => setFilter("in progress")}
               className={`rounded-lg px-4 py-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent-primary)] ${
                 filter === "in progress"
-                  ? "bg-[var(--theme-button)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-accent-primary)]"
+                  ? "bg-[var(--theme-button)] text-[var(--theme-text-primary)] hover:bg-[var(--theme-button-hover)]"
                   : "bg-[var(--theme-surface-secondary)] text-[var(--theme-text-secondary)] hover:bg-[var(--theme-control-hover)] hover:text-[var(--theme-text-primary)]"
               }`}
             >

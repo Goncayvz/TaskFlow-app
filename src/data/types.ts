@@ -35,7 +35,7 @@ export interface User {
     birthDate: string; jobTitle: string; location: string; website: string;
 }
 
-export type BadgeCategory = "completions" | "speed" | "cleanup" | "specific" | "daily" | "created" | "streak" | "perfect" | "ontime" | "detail" | "social" | "setup";
+export type BadgeCategory = "completions" | "speed" | "cleanup" | "specific" | "daily" | "created" | "streak" | "perfect" | "ontime" | "detail" | "social" | "setup" | "collections";
 
 export interface Badge {
     id: number;

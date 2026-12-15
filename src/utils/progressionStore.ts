@@ -1,7 +1,9 @@
 import {
     STORE_ITEMS,
+    type StoreCollectionId,
     type StoreCategory,
 } from "../data/storeItems";
+import { STORE_COLLECTIONS } from "../data/storeCatalogExtensions";
 
 export const PROGRESSION_STORAGE_KEY = "taskflow-progression";
 
@@ -10,6 +12,12 @@ export interface ActiveStoreItems {
     backgrounds: string | null;
     icons: string | null;
     "profile-decorations": string | null;
+    "cursor-effects": string | null;
+    "profile-backgrounds": string | null;
+    "card-styles": string | null;
+    "task-labels": string | null;
+    "xp-effects": string | null;
+    "special-badges": string | null;
 }
 
 export interface ProgressionData {
@@ -18,6 +26,7 @@ export interface ProgressionData {
     rewardedSessionIds: string[];
     ownedStoreItemIds: string[];
     activeStoreItems: ActiveStoreItems;
+    completedCollectionIds: StoreCollectionId[];
 }
 
 export interface ProgressionStorage {
@@ -30,7 +39,15 @@ const STORE_CATEGORIES: StoreCategory[] = [
     "backgrounds",
     "icons",
     "profile-decorations",
+    "cursor-effects",
+    "profile-backgrounds",
+    "card-styles",
+    "task-labels",
+    "xp-effects",
+    "special-badges",
 ];
+
+const COLLECTION_IDS = new Set(STORE_COLLECTIONS.map((collection) => collection.id));
 
 const STORE_ITEM_IDS = new Set(STORE_ITEMS.map((item) => item.id));
 
@@ -45,7 +62,14 @@ export function createDefaultProgression(): ProgressionData {
             backgrounds: null,
             icons: null,
             "profile-decorations": null,
+            "cursor-effects": null,
+            "profile-backgrounds": null,
+            "card-styles": null,
+            "task-labels": null,
+            "xp-effects": null,
+            "special-badges": null,
         },
+        completedCollectionIds: [],
     };
 }
 
@@ -112,6 +136,18 @@ export function parseProgressionData(serializedData: string | null): Progression
         const ownedStoreItemIds = normalizeOwnedStoreItemIds(
             parsed.ownedStoreItemIds
         );
+        const recordedCollectionIds = Array.isArray(parsed.completedCollectionIds)
+            ? [...new Set(parsed.completedCollectionIds.filter(
+                (collectionId): collectionId is StoreCollectionId =>
+                    typeof collectionId === "string" && COLLECTION_IDS.has(collectionId as StoreCollectionId)
+            ))]
+            : [];
+        const completedCollectionIds = new Set<StoreCollectionId>(recordedCollectionIds);
+        for (const collection of STORE_COLLECTIONS) {
+            if (collection.itemIds.every((itemId) => ownedStoreItemIds.includes(itemId))) {
+                completedCollectionIds.add(collection.id);
+            }
+        }
 
         return {
             totalEarnedXp: parsed.totalEarnedXp,
@@ -128,6 +164,7 @@ export function parseProgressionData(serializedData: string | null): Progression
                 parsed.activeStoreItems,
                 ownedStoreItemIds
             ),
+            completedCollectionIds: [...completedCollectionIds],
         };
     } catch {
         return createDefaultProgression();
@@ -190,10 +227,33 @@ export function purchaseStoreItemInProgression(
         return null;
     }
 
+    const ownedStoreItemIds = [...progression.ownedStoreItemIds, itemId];
+    const completedCollectionIds = new Set(progression.completedCollectionIds);
+    for (const collection of STORE_COLLECTIONS) {
+        if (collection.itemIds.every((collectionItemId) => ownedStoreItemIds.includes(collectionItemId))) {
+            completedCollectionIds.add(collection.id);
+        }
+    }
+
     return {
         ...progression,
         availableXp: progression.availableXp - item.price,
-        ownedStoreItemIds: [...progression.ownedStoreItemIds, itemId],
+        ownedStoreItemIds,
+        completedCollectionIds: [...completedCollectionIds],
+    };
+}
+
+export function deactivateStoreItemInProgression(
+    progression: ProgressionData,
+    itemId: string
+): ProgressionData | null {
+    const item = STORE_ITEMS.find((storeItem) => storeItem.id === itemId);
+    if (!item || !progression.ownedStoreItemIds.includes(itemId)) return null;
+    if (progression.activeStoreItems[item.category] !== itemId) return progression;
+
+    return {
+        ...progression,
+        activeStoreItems: { ...progression.activeStoreItems, [item.category]: null },
     };
 }
 

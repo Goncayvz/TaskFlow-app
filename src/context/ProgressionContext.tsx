@@ -11,6 +11,7 @@ import {
 import { calculatePomodoroXp } from "../utils/progressionHelpers";
 import {
     activateStoreItemInProgression,
+    deactivateStoreItemInProgression,
     isProgressionStoreItemActive,
     isProgressionStoreItemOwned,
     loadProgression,
@@ -24,6 +25,7 @@ interface ProgressionContextType extends ProgressionData {
     spendXp: (amount: number) => boolean;
     purchaseStoreItem: (itemId: string) => boolean;
     activateStoreItem: (itemId: string) => boolean;
+    deactivateStoreItem: (itemId: string) => boolean;
     isStoreItemOwned: (itemId: string) => boolean;
     isStoreItemActive: (itemId: string) => boolean;
 }
@@ -132,6 +134,17 @@ export function ProgressionProvider({
         [saveProgression]
     );
 
+    const deactivateStoreItem = useCallback(
+        (itemId: string): boolean => {
+            const current = progressionRef.current;
+            const updatedProgression = deactivateStoreItemInProgression(current, itemId);
+            if (!updatedProgression) return false;
+            if (updatedProgression === current) return true;
+            return saveProgression(updatedProgression);
+        },
+        [saveProgression]
+    );
+
     const isStoreItemOwned = useCallback(
         (itemId: string): boolean =>
             isProgressionStoreItemOwned(progressionRef.current, itemId),
@@ -150,6 +163,7 @@ export function ProgressionProvider({
         spendXp,
         purchaseStoreItem,
         activateStoreItem,
+        deactivateStoreItem,
         isStoreItemOwned,
         isStoreItemActive,
     };

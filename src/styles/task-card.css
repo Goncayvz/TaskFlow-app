@@ -31,6 +31,22 @@
   transition: box-shadow 160ms ease, transform 160ms ease;
 }
 
+.task-card--skin-quiet-glass, .task-card--skin-glass { background-color: color-mix(in srgb, var(--task-card-background) 76%, #fff 8%); backdrop-filter: blur(12px); }
+.task-card--skin-pastel-paper, .task-card--skin-paper { background-image: repeating-linear-gradient(5deg, transparent 0 17px, var(--task-card-line) 18px 19px), linear-gradient(145deg, #ffffff10, transparent 58%); }
+.task-card--skin-neon-outline, .task-card--skin-neon { border-color: color-mix(in srgb, var(--theme-accent-primary) 70%, var(--task-card-border)); box-shadow: 0 0 18px color-mix(in srgb, var(--theme-accent-primary) 18%, transparent); }
+.task-card--skin-enchanted-parchment, .task-card--skin-parchment { border-radius: 0.55rem; background-image: radial-gradient(ellipse at 95% 0%, #d6a85b24, transparent 50%), repeating-linear-gradient(0deg, transparent 0 23px, #9a6d3912 24px 25px); }
+.task-card--skin-faceted-crystal, .task-card--skin-facets { border-color: color-mix(in srgb, var(--theme-accent-secondary) 65%, var(--task-card-border)); background-image: linear-gradient(135deg, color-mix(in srgb, var(--theme-accent-secondary) 16%, transparent), transparent 48%), linear-gradient(315deg, #ffffff0a, transparent); }
+.task-card--labels-linen .task-card__status,
+.task-card--labels-botanical .task-card__status,
+.task-card--labels-celestial .task-card__status,
+.task-card--labels-arcane .task-card__status,
+.task-card--labels-seals .task-card__status { border-radius: 999px; border-width: 2px; font-weight: 750; }
+.task-card--labels-linen .task-card__status { border-color: #a8a29e; background-image: repeating-linear-gradient(45deg, transparent 0 5px, #78716c12 6px 7px); }
+.task-card--labels-botanical .task-card__status { border-color: #4d7c0f; background-image: radial-gradient(#65a30d25 1px, transparent 1.5px); background-size: 8px 8px; }
+.task-card--labels-celestial .task-card__status { border-color: #6366f1; box-shadow: inset 0 0 0 1px #c4b5fd; }
+.task-card--labels-arcane .task-card__status { border-color: #9333ea; border-radius: 0.25rem 0.85rem; }
+.task-card--labels-seals .task-card__status { border-color: #b45309; border-radius: 0.35rem; box-shadow: 0 0 0 2px #fbbf2430; }
+
 .task-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 16px 32px rgba(2, 6, 23, 0.24);

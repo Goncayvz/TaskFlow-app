@@ -140,15 +140,18 @@ const toLocalDateKey = (date: Date): string => {
 export const getPomodoroWorkDays = (
   sessions: readonly unknown[]
 ): string[] => {
-  const workDays = sessions.filter(isCompletedPomodoro).map((session) => {
+  const minutesByDay = new Map<string, number>()
+  sessions.filter(isCompletedPomodoro).forEach((session) => {
     const date = new Date(session.completedAt)
-
-    if (Number.isNaN(date.getTime())) return null
-
-    return toLocalDateKey(date)
+    if (Number.isNaN(date.getTime())) return
+    const day = toLocalDateKey(date)
+    minutesByDay.set(day, (minutesByDay.get(day) ?? 0) + session.minutes)
   })
 
-  return [...new Set(workDays.filter((date): date is string => date !== null))].sort()
+  return [...minutesByDay]
+    .filter(([, minutes]) => minutes >= 1)
+    .map(([day]) => day)
+    .sort()
 }
 
 const isValidDateKey = (day: string): boolean => {

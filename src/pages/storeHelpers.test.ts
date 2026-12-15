@@ -23,10 +23,11 @@ describe("store presentation helpers", () => {
 
     it("filters products when the selected category changes", () => {
         expect(getStoreItemsByCategory(STORE_ITEMS, "themes")).toHaveLength(12);
-        expect(getStoreItemsByCategory(STORE_ITEMS, "backgrounds")).toHaveLength(2);
-        expect(getStoreItemsByCategory(STORE_ITEMS, "icons")).toHaveLength(2);
-        expect(
-            getStoreItemsByCategory(STORE_ITEMS, "profile-decorations")
-        ).toHaveLength(2);
+        expect(getStoreItemsByCategory(STORE_ITEMS, "backgrounds")).toHaveLength(8);
+        expect(getStoreItemsByCategory(STORE_ITEMS, "icons")).toHaveLength(17);
+        expect(getStoreItemsByCategory(STORE_ITEMS, "profile-decorations")).toHaveLength(6);
+        for (const category of ["cursor-effects", "profile-backgrounds", "card-styles", "task-labels", "xp-effects", "special-badges"] as const) {
+            expect(getStoreItemsByCategory(STORE_ITEMS, category)).toHaveLength(5);
+        }
     });
 });

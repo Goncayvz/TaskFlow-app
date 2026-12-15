@@ -21,9 +21,9 @@ function App() {
   return (
     <LanguageProvider>
       <UserProvider>
-        <BadgeProvider>
-          <NotificationProvider>
-            <ProgressionProvider>
+        <ProgressionProvider>
+          <BadgeProvider>
+            <NotificationProvider>
               <ThemeProvider>
                 <BrowserRouter>
                   <Suspense fallback={<div>Sayfa yükleniyor...</div>}>
@@ -41,9 +41,9 @@ function App() {
                   </Suspense>
                 </BrowserRouter>
               </ThemeProvider>
-            </ProgressionProvider>
-          </NotificationProvider>
-        </BadgeProvider>
+            </NotificationProvider>
+          </BadgeProvider>
+        </ProgressionProvider>
       </UserProvider>
     </LanguageProvider>
   );

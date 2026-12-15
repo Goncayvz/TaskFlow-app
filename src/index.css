@@ -10,7 +10,8 @@
   --theme-text-secondary: #a1a1aa;
   --theme-border: rgba(255, 255, 255, 0.12);
   --theme-border-secondary: rgba(255, 255, 255, 0.14);
-  --theme-button: #3b82f6;
+  --theme-button: #1d4ed8;
+  --theme-button-hover: #1e3a8a;
   --theme-shadow: 0 24px 80px rgba(15, 23, 42, 0.35);
   --theme-content-surface: transparent;
   --theme-header-surface: rgba(9, 9, 11, 0.7);
@@ -48,7 +49,8 @@
   --theme-text-secondary: #cbd5e1;
   --theme-border: rgba(125, 211, 252, 0.2);
   --theme-border-secondary: rgba(125, 211, 252, 0.24);
-  --theme-button: #2563eb;
+  --theme-button: #1d4ed8;
+  --theme-button-hover: #1e3a8a;
   --theme-shadow: 0 24px 80px rgba(2, 6, 23, 0.55);
   --theme-content-surface: rgba(15, 23, 42, 0.12);
   --theme-header-surface: rgba(2, 6, 23, 0.82);
@@ -81,7 +83,8 @@
   --theme-text-secondary: #d8c9e8;
   --theme-border: rgba(196, 181, 253, 0.22);
   --theme-border-secondary: rgba(196, 181, 253, 0.26);
-  --theme-button: #7c3aed;
+  --theme-button: #6d28d9;
+  --theme-button-hover: #4c1d95;
   --theme-shadow: 0 24px 80px rgba(17, 7, 31, 0.6);
   --theme-content-surface: rgba(31, 20, 48, 0.12);
   --theme-header-surface: rgba(24, 12, 35, 0.84);
@@ -144,7 +147,8 @@
   --theme-surface-secondary: rgba(10, 48, 68, 0.86);
   --theme-text-primary: #ecfeff;
   --theme-text-secondary: #b6dce7;
-  --theme-button: #0e7490;
+  --theme-button: #155e75;
+  --theme-button-hover: #164e63;
   --theme-select-surface: #071b2b;
   --theme-sidebar-surface: #061624;
   --theme-sidebar-panel: #0d293b;
@@ -157,7 +161,8 @@
   --theme-surface-secondary: rgba(59, 39, 25, 0.88);
   --theme-text-primary: #fff7ed;
   --theme-text-secondary: #dfc5a5;
-  --theme-button: #92400e;
+  --theme-button: #78350f;
+  --theme-button-hover: #451a03;
   --theme-select-surface: #21160f;
   --theme-sidebar-surface: #1a110b;
   --theme-sidebar-panel: #302116;
@@ -170,7 +175,8 @@
   --theme-surface-secondary: rgba(14, 59, 76, 0.88);
   --theme-text-primary: #effcff;
   --theme-text-secondary: #b8d7dc;
-  --theme-button: #0f766e;
+  --theme-button: #115e59;
+  --theme-button-hover: #134e4a;
   --theme-select-surface: #08283b;
   --theme-sidebar-surface: #062130;
   --theme-sidebar-panel: #0d3445;
@@ -183,7 +189,8 @@
   --theme-surface-secondary: rgba(27, 51, 42, 0.88);
   --theme-text-primary: #f0fff7;
   --theme-text-secondary: #bed6ca;
-  --theme-button: #047857;
+  --theme-button: #065f46;
+  --theme-button-hover: #064e3b;
   --theme-select-surface: #10251f;
   --theme-sidebar-surface: #0c1e19;
   --theme-sidebar-panel: #193027;
@@ -196,7 +203,8 @@
   --theme-surface-secondary: rgba(46, 55, 37, 0.88);
   --theme-text-primary: #f6f7e9;
   --theme-text-secondary: #c8ceb5;
-  --theme-button: #4d7c0f;
+  --theme-button: #3f6212;
+  --theme-button-hover: #365314;
   --theme-select-surface: #1a2117;
   --theme-sidebar-surface: #151c13;
   --theme-sidebar-panel: #252d1e;
@@ -209,7 +217,8 @@
   --theme-surface-secondary: rgba(38, 32, 68, 0.88);
   --theme-text-primary: #f8f6ff;
   --theme-text-secondary: #d2d3f0;
-  --theme-button: #6d28d9;
+  --theme-button: #5b21b6;
+  --theme-button-hover: #4c1d95;
   --theme-select-surface: #17132d;
   --theme-sidebar-surface: #100e24;
   --theme-sidebar-panel: #211c3b;
@@ -222,7 +231,8 @@
   --theme-surface-secondary: rgba(53, 25, 24, 0.9);
   --theme-text-primary: #fff7ed;
   --theme-text-secondary: #e7c9bb;
-  --theme-button: #b91c1c;
+  --theme-button: #991b1b;
+  --theme-button-hover: #7f1d1d;
   --theme-select-surface: #1a1011;
   --theme-sidebar-surface: #130c0d;
   --theme-sidebar-panel: #291615;
@@ -235,7 +245,8 @@
   --theme-surface-secondary: rgba(61, 34, 39, 0.9);
   --theme-text-primary: #fff7ed;
   --theme-text-secondary: #e5cfc0;
-  --theme-button: #9a3412;
+  --theme-button: #7c2d12;
+  --theme-button-hover: #431407;
   --theme-select-surface: #24151b;
   --theme-sidebar-surface: #1a1016;
   --theme-sidebar-panel: #301d21;
@@ -248,7 +259,8 @@
   --theme-surface-secondary: rgba(30, 41, 65, 0.88);
   --theme-text-primary: #f8fafc;
   --theme-text-secondary: #d1d8e6;
-  --theme-button: #4f46e5;
+  --theme-button: #3730a3;
+  --theme-button-hover: #312e81;
   --theme-select-surface: #111a30;
   --theme-sidebar-surface: #0a1123;
   --theme-sidebar-panel: #19243a;
@@ -261,7 +273,8 @@
   --theme-surface-secondary: rgba(34, 29, 62, 0.9);
   --theme-text-primary: #f8f6ff;
   --theme-text-secondary: #d1cce8;
-  --theme-button: #6d28d9;
+  --theme-button: #5b21b6;
+  --theme-button-hover: #4c1d95;
   --theme-select-surface: #15132d;
   --theme-sidebar-surface: #0e0c23;
   --theme-sidebar-panel: #1c1936;
@@ -331,6 +344,13 @@
     radial-gradient(circle at 50% 95%, rgba(101, 163, 13, 0.12), transparent 34%);
 }
 
+:root[data-background="background-blush-abstract"] { --app-background-image: url("/images/backgrounds/background-blush-abstract.svg"); --app-background-color: #f5e8e3; }
+:root[data-background="background-lavender-haze"] { --app-background-image: url("/images/backgrounds/background-lavender-haze.svg"); --app-background-color: #eee9f3; }
+:root[data-background="background-soft-architecture"] { --app-background-image: url("/images/backgrounds/background-soft-architecture.svg"); --app-background-color: #eeeae2; }
+:root[data-background="background-sage-mood"] { --app-background-image: url("/images/backgrounds/background-sage-mood.svg"); --app-background-color: #e9eee6; }
+:root[data-background="background-mauve-sunset"] { --app-background-image: url("/images/backgrounds/background-mauve-sunset.svg"); --app-background-color: #efe5e5; }
+:root[data-background="background-pearl-essence"] { --app-background-image: url("/images/backgrounds/background-pearl-essence.svg"); --app-background-color: #f0eeeb; }
+
 html,
 body,
 #root {
@@ -358,6 +378,17 @@ body {
 
 * {
   box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 img,
