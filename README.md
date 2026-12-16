@@ -4,6 +4,8 @@
 
 React ve TypeScript ile geliştirilmiş, görev yönetimi ve odaklanma araçlarını kişiselleştirilebilir bir çalışma alanında birleştiren üretkenlik uygulaması.
 
+🚀 [TaskFlow'u Canlı İncele](https://task-flow-app-rho-nine.vercel.app)
+
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
@@ -158,6 +160,8 @@ Uygulama şu anda tarayıcı LocalStorage alanını kullanır. Sunucu tarafı ka
 [Türkçe](#taskflow) | **English**
 
 TaskFlow is a productivity app built with React and TypeScript. It brings task management and focus tools together in a customizable workspace.
+
+🚀 [View TaskFlow Live](https://task-flow-app-rho-nine.vercel.app)
 
 [GitHub repository](https://github.com/Goncayvz/TaskFlow-app) · [Portfolio](https://gonca-yavuz-portfolyo-4xcu.vercel.app/)
 

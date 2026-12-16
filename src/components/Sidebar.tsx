@@ -94,7 +94,7 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
         aria-label={t("Navigasyon menüsü", "Navigation menu")}
         aria-modal={mobileOpen ? "true" : undefined}
         role={mobileOpen ? "dialog" : undefined}
-        className={`app-sidebar fixed inset-y-0 left-0 z-50 flex h-dvh max-h-dvh w-72 max-w-[85vw] flex-col overflow-hidden border-r p-3 transition-transform duration-300 ${
+        className={`app-sidebar fixed inset-y-0 left-0 z-50 flex h-dvh max-h-dvh w-[min(18rem,85vw)] min-w-0 flex-col overflow-hidden border-r p-3 transition-transform duration-300 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         } sm:translate-x-0 sm:static sm:z-auto sm:h-screen sm:w-auto ${
           collapsed ? "sm:w-20" : "sm:w-72"
@@ -133,7 +133,7 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
 
         <div
           className={`app-sidebar-profile mb-3 shrink-0 overflow-hidden rounded-xl border transition-all duration-300 ${
-            collapsed ? "max-h-[58px] p-2" : profileOpen ? "max-h-[240px] p-3" : "max-h-[58px] p-2"
+          collapsed ? "p-2" : profileOpen ? "p-3" : "p-2"
           }`}
         >
           <button
@@ -162,13 +162,13 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
           )}
         </div>
 
-        <nav className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain">
+        <nav className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto overscroll-contain">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               onClick={() => onClose?.()}
-              className="app-sidebar-nav-link flex items-center gap-3 rounded-xl px-3 py-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="app-sidebar-nav-link flex min-w-0 shrink-0 items-center gap-3 rounded-xl px-3 py-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               title={item.label}
             >
               <span className="app-sidebar-nav-icon text-lg">{item.icon}</span>
@@ -197,7 +197,7 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
           ))}
 
           {!collapsed && (
-            <label className="app-sidebar-language mt-3 flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-sm">
+            <label className="app-sidebar-language mt-3 flex shrink-0 items-center justify-between gap-3 rounded-xl border px-3 py-2 text-sm">
               <span>{t("Dil", "Language")}</span>
               <select
                 value={language}
