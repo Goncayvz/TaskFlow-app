@@ -94,7 +94,7 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
         aria-label={t("Navigasyon menüsü", "Navigation menu")}
         aria-modal={mobileOpen ? "true" : undefined}
         role={mobileOpen ? "dialog" : undefined}
-        className={`app-sidebar fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r p-3 transition-transform duration-300 ${
+        className={`app-sidebar fixed inset-y-0 left-0 z-50 flex h-dvh max-h-dvh w-72 max-w-[85vw] flex-col overflow-hidden border-r p-3 transition-transform duration-300 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         } sm:translate-x-0 sm:static sm:z-auto sm:h-screen sm:w-auto ${
           collapsed ? "sm:w-20" : "sm:w-72"
@@ -132,7 +132,7 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
         </div>
 
         <div
-          className={`app-sidebar-profile mb-6 overflow-hidden rounded-xl border transition-all duration-300 ${
+          className={`app-sidebar-profile mb-3 shrink-0 overflow-hidden rounded-xl border transition-all duration-300 ${
             collapsed ? "max-h-[58px] p-2" : profileOpen ? "max-h-[240px] p-3" : "max-h-[58px] p-2"
           }`}
         >
@@ -162,7 +162,7 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
           )}
         </div>
 
-        <nav className="flex-1 flex flex-col gap-2">
+        <nav className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -216,17 +216,6 @@ function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClos
             </label>
           )}
 
-          {/* Boşta kalan alt alanı doldur (responsive) */}
-          <div className="mt-auto pb-2 flex items-end justify-center overflow-hidden w-full">
-            <div
-              className="w-full"
-              style={{ height: collapsed ? 92 : 168, maxHeight: "100%" }}
-            >
-              {/* Sidebar animation removed (DotLottieReact) */}
-              <div className="w-full h-full" aria-hidden="true" />
-
-            </div>
-          </div>
         </nav>
       </aside>
     </>

@@ -15,6 +15,7 @@ import {
   loadCompletedPomodoros
 } from "../utils/focusHelpers";
 import { loadTasks, saveTasks } from "../utils/taskStorage";
+import { updateTaskSubtasks } from "../utils/taskHelpers";
 
 function Dashboard() {
   const { checkAndAwardBadges } = useBadge();
@@ -22,24 +23,7 @@ function Dashboard() {
   const { language, t } = useLanguage();
   const { totalEarnedXp, availableXp } = useProgression();
 
-  const [tasks, setTasks] = useState<Task[]>(() =>
-    loadTasks([
-        {
-          id: 1,
-          title: t("UI Tasarım Sistemi", "UI Design System"),
-          description: t("Yeniden kullanılabilir arayüz bileşenleri oluştur", "Create reusable UI components"),
-          status: "In Progress",
-          deadline: t("2 gün kaldı", "2 days left")
-        },
-        {
-          id: 2,
-          title: t("Kimlik Doğrulama Sayfası", "Authentication Page"),
-          description: t("Giriş ve kayıt ekranlarını oluştur", "Build login and register screens"),
-          status: "Completed",
-          deadline: t("Tamamlandı", "Done")
-        }
-      ])
-  );
+  const [tasks, setTasks] = useState<Task[]>(() => loadTasks());
   //Subtask management states
   const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
   const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
@@ -124,14 +108,11 @@ function Dashboard() {
     setTasks((prev) =>
       prev.map((task) =>
         task.id === taskId
-          ? {
-            ...task,
-            subtasks: (task.subtasks ?? []).map((subtask) =>
+          ? updateTaskSubtasks(task, (task.subtasks ?? []).map((subtask) =>
               subtask.id === subtaskId
                 ? { ...subtask, completed: !subtask.completed }
                 : subtask
-            )
-          }
+            ))
           : task
       )
     );

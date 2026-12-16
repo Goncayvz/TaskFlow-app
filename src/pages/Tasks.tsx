@@ -6,30 +6,14 @@ import { useNotification } from "../context/NotificationContext"
 import { localizeBilingualText, useLanguage } from "../context/LanguageContext"
 import type { Task } from "../data/types"
 import { loadTasks, saveTasks } from "../utils/taskStorage"
+import { updateTaskSubtasks } from "../utils/taskHelpers"
 
 function Tasks() {
   const { checkAndAwardBadges } = useBadge()
   const { addNotification } = useNotification()
   const { language, t } = useLanguage()
 
-  const [tasks, setTasks] = useState<Task[]>(() =>
-    loadTasks([
-      {
-        id: 1,
-        title: t("UI Tasarım Sistemi", "UI Design System"),
-        description: t("Yeniden kullanılabilir arayüz bileşenleri oluştur", "Create reusable UI components"),
-        status: "In Progress",
-        deadline: t("2 gün kaldı", "2 days left")
-      },
-      {
-        id: 2,
-        title: t("Kimlik Doğrulama Sayfası", "Authentication Page"),
-        description: t("Giriş sistemi oluştur", "Build login system"),
-        status: "Completed",
-        deadline: t("Tamamlandı", "Done")
-      }
-    ])
-  )
+  const [tasks, setTasks] = useState<Task[]>(() => loadTasks())
 
   const [isEditing, setIsEditing] = useState(false)
   const [selectedTask, setSelectedTask] = useState<Task | null>(null)
@@ -76,14 +60,11 @@ function Tasks() {
     setTasks((prev) =>
       prev.map((task) =>
         task.id === taskId
-          ? {
-              ...task,
-              subtasks: (task.subtasks ?? []).map((subtask) =>
+          ? updateTaskSubtasks(task, (task.subtasks ?? []).map((subtask) =>
                 subtask.id === subtaskId
                   ? { ...subtask, completed: !subtask.completed }
                   : subtask
-              )
-            }
+              ))
           : task
       )
     )
